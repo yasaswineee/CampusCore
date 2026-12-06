@@ -1,0 +1,85 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Personal Attendance History</h1>
+      <p class="page-subtitle">Chronological record of all lecture attendances recorded by your faculty</p>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-toolbar">
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <label class="form-label" style="margin: 0;">Status:</label>
+        <select class="form-control" style="width: 140px;" [(ngModel)]="statusFilter" (change)="onFilterChange()">
+          <option value="">All Statuses</option>
+          <option value="present">Present Only</option>
+          <option value="absent">Absent Only</option>
+        </select>
+
+        <input
+          type="date"
+          class="form-control"
+          style="width: 170px;"
+          [(ngModel)]="dateFilter"
+          (change)="onFilterChange()"
+        />
+
+        @if (statusFilter || dateFilter) {
+          <button class="btn btn-secondary btn-sm" (click)="statusFilter = ''; dateFilter = ''; onFilterChange()">
+            Clear
+          </button>
+        }
+      </div>
+
+      <div style="font-size: 0.825rem; color: #64748b;">
+        Showing {{ attendanceRecords.length }} of {{ totalItems }} records
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Session Date</th>
+          <th>Course Code</th>
+          <th>Subject Name</th>
+          <th>Instructing Faculty</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of attendanceRecords; track r._id) {
+          <tr>
+            <td>{{ r.date | date:'mediumDate' }}</td>
+            <td><strong style="color: #1e40af;">{{ r.subject?.code }}</strong></td>
+            <td>{{ r.subject?.name }}</td>
+            <td>{{ r.faculty?.name || 'Faculty' }}</td>
+            <td>
+              <span [ngClass]="r.status === 'present' ? 'badge badge-present' : 'badge badge-absent'">
+                {{ r.status }}
+              </span>
+            </td>
+          </tr>
+        }
+        @if (attendanceRecords.length === 0) {
+          <tr>
+            <td colspan="5" style="text-align: center; color: #94a3b8; padding: 32px;">
+              No attendance records found matching filters.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <div class="pagination-controls">
+        <button class="btn btn-secondary btn-sm" [disabled]="currentPage <= 1" (click)="currentPage = currentPage - 1; loadAttendance()">
+          Previous
+        </button>
+        <button class="btn btn-secondary btn-sm" [disabled]="currentPage >= totalPages" (click)="currentPage = currentPage + 1; loadAttendance()">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

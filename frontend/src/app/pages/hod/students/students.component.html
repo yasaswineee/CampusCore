@@ -1,0 +1,54 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Department Students & Attendance Analytics</h1>
+      <p class="page-subtitle">Roster of department students, attendance percentages, and low-attendance indicators</p>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Student</th>
+          <th>Email</th>
+          <th>Attended</th>
+          <th>Total Conducted</th>
+          <th>Attendance Rate</th>
+          <th>Eligibility Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of studentsList; track item.student.id) {
+          <tr>
+            <td><strong>{{ item.student.regNo || '—' }}</strong></td>
+            <td><strong>{{ item.student.name }}</strong></td>
+            <td style="color: #64748b;">{{ item.student.email }}</td>
+            <td>{{ item.present }}</td>
+            <td>{{ item.totalClasses }}</td>
+            <td>
+              <strong>{{ item.percentage }}%</strong>
+            </td>
+            <td>
+              @if (item.percentage >= 75) {
+                <span class="badge badge-present">Eligible (&ge;75%)</span>
+              } @else if (item.percentage >= 65) {
+                <span class="badge badge-warning">Shortage Alert (&lt;75%)</span>
+              } @else {
+                <span class="badge badge-absent">Critical Bar (&lt;65%)</span>
+              }
+            </td>
+          </tr>
+        }
+        @if (studentsList.length === 0) {
+          <tr>
+            <td colspan="7" style="text-align: center; color: #94a3b8; padding: 32px;">
+              No students found in this department.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

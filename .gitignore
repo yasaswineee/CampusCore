@@ -11,10 +11,16 @@ frontend/.angular/
 
 # Build output
 dist/
+frontend/dist/
+backend/dist/
 
 # Environment files
 .env
 .env.*
+!.env.example
+
+# Personal notes / PDFs
+*.pdf
 
 # IDE
 .vscode/

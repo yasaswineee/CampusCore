@@ -1,38 +1,109 @@
-<div class="dashboard">
-
-  <h1>HOD Dashboard</h1>
-  <p>Department overview</p>
-
-  <div class="cards">
-
-    <div class="card">
-      <h3>Faculty</h3>
-      <h2>0</h2>
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">HOD Department Console</h1>
+      <p class="page-subtitle">
+        {{ department.name || 'Department' }} ({{ department.code || 'DEPT' }}) — Academic performance & student alerts
+      </p>
     </div>
-
-    <div class="card">
-      <h3>Students</h3>
-      <h2>0</h2>
+    <div style="display: flex; gap: 8px;">
+      <a routerLink="/hod/students" class="btn btn-secondary btn-sm">View All Students</a>
+      <a routerLink="/hod/attendance" class="btn btn-primary btn-sm">Attendance Logs</a>
     </div>
-
-    <div class="card">
-      <h3>Subjects</h3>
-      <h2>0</h2>
-    </div>
-
-    <div class="card">
-      <h3>Attendance</h3>
-      <h2>0%</h2>
-    </div>
-
   </div>
 
-  <div class="welcome-box">
-    <h2>Department Overview</h2>
-    <p>
-      Manage your department's faculty, students,
-      subjects and attendance.
-    </p>
+  <!-- Metric Summary -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Department Students</div>
+      <div class="stat-value">{{ studentsCount }}</div>
+      <div class="stat-subtext">Active enrolled</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Department Faculty</div>
+      <div class="stat-value">{{ facultyCount }}</div>
+      <div class="stat-subtext">Assigned professors</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Conducted Sessions</div>
+      <div class="stat-value">{{ attendanceStats.totalRecords || 0 }}</div>
+      <div class="stat-subtext">{{ attendanceStats.present || 0 }} present</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Overall Attendance</div>
+      <div class="stat-value" [ngClass]="{'text-warning': (attendanceStats.percentage || 0) < 75}">
+        {{ attendanceStats.percentage || 0 }}%
+      </div>
+      <div class="stat-subtext">Benchmark: 75%</div>
+    </div>
+
+    <div class="stat-card" style="border-left: 4px solid #d97706;">
+      <div class="stat-label">Low Attendance Warning</div>
+      <div class="stat-value" style="color: #d97706;">{{ lowAttendanceStudents.length }}</div>
+      <div class="stat-subtext">&lt;75% Attendance alert</div>
+    </div>
   </div>
 
+  <!-- Low Attendance Anomaly Alert Section (Resume feature) -->
+  @if (lowAttendanceStudents.length > 0) {
+    <div class="alert alert-warning">
+      <strong>Attention HOD:</strong> {{ lowAttendanceStudents.length }} student(s) in {{ department.code }} currently have attendance below the mandated 75% threshold.
+    </div>
+  }
+
+  <!-- Low Attendance Table -->
+  <div class="table-card">
+    <div class="table-toolbar">
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 600; color: #0f172a;">Students Requiring Attendance Attention (&lt;75%)</h3>
+        <span style="font-size: 0.8rem; color: #64748b;">Automated low-attendance anomaly detection engine</span>
+      </div>
+      <span class="badge badge-warning">{{ lowAttendanceStudents.length }} flagged</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Student Name</th>
+          <th>Email</th>
+          <th>Classes Attended</th>
+          <th>Total Classes</th>
+          <th>Current Attendance</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of lowAttendanceStudents; track item.student.id) {
+          <tr>
+            <td><strong>{{ item.student.regNo || '—' }}</strong></td>
+            <td><strong>{{ item.student.name }}</strong></td>
+            <td style="color: #64748b;">{{ item.student.email }}</td>
+            <td>{{ item.present }}</td>
+            <td>{{ item.totalClasses }}</td>
+            <td>
+              <strong style="color: #dc2626;">{{ item.percentage }}%</strong>
+            </td>
+            <td>
+              @if (item.percentage < 65) {
+                <span class="badge badge-absent">Critical (&lt;65%)</span>
+              } @else {
+                <span class="badge badge-warning">Shortage (&lt;75%)</span>
+              }
+            </td>
+          </tr>
+        }
+        @if (lowAttendanceStudents.length === 0) {
+          <tr>
+            <td colspan="7" style="text-align: center; color: #16a34a; padding: 28px;">
+              All students currently meet or exceed the 75% attendance threshold.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </div>

@@ -1,183 +1,120 @@
 <div class="app-shell">
-
-  <aside class="sidebar">
-
-    <div class="logo">
-      <h2>CampusCore</h2>
-      <span>College Management</span>
+  <!-- Clean Slate Sidebar -->
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">CC</div>
+      <div class="brand-text">
+        <span class="brand-name">CampusCore</span>
+        <span class="brand-tag">ERP & Attendance</span>
+      </div>
     </div>
 
-    <div class="user-box">
-      <strong>{{ userName }}</strong>
-      <span>{{ userRole }}</span>
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+      <div class="user-details">
+        <strong class="user-name">{{ userName }}</strong>
+        <span class="user-role-badge">{{ userRole }}</span>
+      </div>
     </div>
 
-    <nav class="nav-menu">
-
-      <!-- ADMIN -->
-
-      <ng-container *ngIf="userRole === 'admin'">
-
-        <a
-          routerLink="/admin/dashboard"
-          routerLinkActive="active">
+    <nav class="sidebar-nav">
+      <!-- ADMIN MENU -->
+      @if (userRole === 'admin') {
+        <div class="nav-section-title">ADMINISTRATION</div>
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
           Dashboard
         </a>
-
-        <a
-          routerLink="/admin/departments"
-          routerLinkActive="active">
+        <a routerLink="/admin/departments" routerLinkActive="active" class="nav-item">
           Departments
         </a>
-
-        <a
-          routerLink="/admin/subjects"
-          routerLinkActive="active">
+        <a routerLink="/admin/subjects" routerLinkActive="active" class="nav-item">
           Subjects
         </a>
-
-        <a
-          routerLink="/admin/users"
-          routerLinkActive="active">
-          Users
+        <a routerLink="/admin/users" routerLinkActive="active" class="nav-item">
+          Users & Roles
         </a>
-
-        <a
-          routerLink="/admin/attendance"
-          routerLinkActive="active">
-          Attendance
+        <a routerLink="/admin/attendance" routerLinkActive="active" class="nav-item">
+          Attendance Records
         </a>
+        <a routerLink="/admin/audit-logs" routerLinkActive="active" class="nav-item">
+          Audit Trail
+        </a>
+      }
 
-      </ng-container>
-
-
-      <!-- HOD -->
-
-      <ng-container *ngIf="userRole === 'hod'">
-
-        <a
-          routerLink="/hod/dashboard"
-          routerLinkActive="active">
+      <!-- HOD MENU -->
+      @if (userRole === 'hod') {
+        <div class="nav-section-title">DEPARTMENT OVERVIEW</div>
+        <a routerLink="/hod/dashboard" routerLinkActive="active" class="nav-item">
           Dashboard
         </a>
-
-        <a
-          routerLink="/hod/faculty"
-          routerLinkActive="active">
+        <a routerLink="/hod/faculty" routerLinkActive="active" class="nav-item">
           Faculty
         </a>
-
-        <a
-          routerLink="/hod/students"
-          routerLinkActive="active">
-          Students
+        <a routerLink="/hod/students" routerLinkActive="active" class="nav-item">
+          Students & Alerts
         </a>
-
-        <a
-          routerLink="/hod/subjects"
-          routerLinkActive="active">
+        <a routerLink="/hod/subjects" routerLinkActive="active" class="nav-item">
           Subjects
         </a>
-
-        <a
-          routerLink="/hod/attendance"
-          routerLinkActive="active">
-          Attendance
+        <a routerLink="/hod/attendance" routerLinkActive="active" class="nav-item">
+          Attendance Log
         </a>
+      }
 
-      </ng-container>
-
-
-      <!-- FACULTY -->
-
-      <ng-container *ngIf="userRole === 'faculty'">
-
-        <a
-          routerLink="/faculty/dashboard"
-          routerLinkActive="active">
+      <!-- FACULTY MENU -->
+      @if (userRole === 'faculty') {
+        <div class="nav-section-title">ACADEMIC WORKFLOWS</div>
+        <a routerLink="/faculty/dashboard" routerLinkActive="active" class="nav-item">
           Dashboard
         </a>
-
-        <a
-          routerLink="/faculty/subjects"
-          routerLinkActive="active">
-          My Subjects
-        </a>
-
-        <a
-          routerLink="/faculty/attendance/mark"
-          routerLinkActive="active">
+        <a routerLink="/faculty/attendance/mark" routerLinkActive="active" class="nav-item highlight-nav">
           Mark Attendance
         </a>
-
-        <a
-          routerLink="/faculty/attendance"
-          routerLinkActive="active">
-          Attendance
+        <a routerLink="/faculty/attendance" routerLinkActive="active" class="nav-item">
+          Attendance History
         </a>
-
-      </ng-container>
-
-
-      <!-- STUDENT -->
-
-      <ng-container *ngIf="userRole === 'student'">
-
-        <a
-          routerLink="/student/dashboard"
-          routerLinkActive="active">
-          Dashboard
-        </a>
-
-        <a
-          routerLink="/student/subjects"
-          routerLinkActive="active">
+        <a routerLink="/faculty/subjects" routerLinkActive="active" class="nav-item">
           My Subjects
         </a>
+      }
 
-        <a
-          routerLink="/student/attendance"
-          routerLinkActive="active">
-          My Attendance
+      <!-- STUDENT MENU -->
+      @if (userRole === 'student') {
+        <div class="nav-section-title">STUDENT PORTAL</div>
+        <a routerLink="/student/dashboard" routerLinkActive="active" class="nav-item">
+          My Overview
         </a>
-
-      </ng-container>
-
+        <a routerLink="/student/subjects" routerLinkActive="active" class="nav-item">
+          Subject Breakdown
+        </a>
+        <a routerLink="/student/attendance" routerLinkActive="active" class="nav-item">
+          Attendance History
+        </a>
+      }
     </nav>
 
-
-    <button class="logout-btn" (click)="logout()">
-      Logout
-    </button>
-
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">
+        Sign Out
+      </button>
+    </div>
   </aside>
 
-
-  <main class="main-content">
-
-    <header class="topbar">
-
-      <h1>CampusCore</h1>
-
-      <div class="user-info">
-
-        <span>{{ userName }}</span>
-
-        <span class="role">
-          {{ userRole }}
-        </span>
-
+  <!-- Main View Area -->
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <span class="system-status-indicator"></span>
+        <span class="system-title">Academic Session 2026-27</span>
       </div>
-
+      <div class="topbar-right">
+        <span class="topbar-user">{{ userName }}</span>
+        <span class="topbar-badge">{{ userRole }}</span>
+      </div>
     </header>
 
-
-    <section class="page-content">
-
+    <main class="app-content">
       <router-outlet></router-outlet>
-
-    </section>
-
-  </main>
-
+    </main>
+  </div>
 </div>

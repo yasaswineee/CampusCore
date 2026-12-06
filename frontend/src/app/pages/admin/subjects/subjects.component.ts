@@ -9,20 +9,15 @@ import * as XLSX from 'xlsx';
 @Component({
   selector: 'app-subjects',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule
-  ],
+  imports: [CommonModule, FormsModule],
   templateUrl: './subjects.component.html',
-  styleUrl: './subjects.component.scss'
+  styleUrl: './subjects.component.scss',
 })
 export class SubjectsComponent implements OnInit {
-
   subjects: any[] = [];
   departments: any[] = [];
 
   search = '';
-
   currentPage = 1;
   totalPages = 1;
   totalItems = 0;
@@ -32,10 +27,10 @@ export class SubjectsComponent implements OnInit {
   isEdit = false;
 
   subjectId = '';
-
   subjectName = '';
   subjectCode = '';
-
+  semester = 1;
+  credits = 3;
   selectedDepartments: string[] = [];
 
   constructor(
@@ -43,329 +38,225 @@ export class SubjectsComponent implements OnInit {
     private departmentService: DepartmentService
   ) {}
 
-  ngOnInit() {
-
+  ngOnInit(): void {
     this.loadSubjects();
     this.loadDepartments();
-
   }
 
-  loadSubjects() {
-
+  loadSubjects(): void {
     this.subjectService
       .getSubjects(this.currentPage, this.limit, this.search)
       .subscribe({
-
         next: (response) => {
-
-          this.subjects = response.subjects;
-
-          this.currentPage = response.pagination.currentPage;
-          this.totalPages = response.pagination.totalPages;
-          this.totalItems = response.pagination.totalItems;
-          this.limit = response.pagination.limit;
-
+          this.subjects = response.subjects || [];
+          if (response.pagination) {
+            this.currentPage = response.pagination.currentPage;
+            this.totalPages = response.pagination.totalPages;
+            this.totalItems = response.pagination.totalItems;
+            this.limit = response.pagination.limit;
+          }
         },
-
         error: (error) => {
-
           Swal.fire({
             icon: 'error',
             title: 'Error',
-            text: error.error?.message || 'Unable to load subjects'
+            text: error.error?.message || 'Unable to load subjects',
           });
-
-        }
-
-      });
-
-  }
-
-  loadDepartments() {
-
-    this.departmentService
-      .getDepartments(1, 100, '')
-      .subscribe({
-
-        next: (response) => {
-
-          this.departments = response.departments;
-
         },
-
-        error: (error) => {
-
-          console.log(error);
-
-        }
-
       });
-
   }
 
-  searchSubjects() {
+  loadDepartments(): void {
+    this.departmentService.getDepartments(1, 100, '').subscribe({
+      next: (response) => {
+        this.departments = response.departments || [];
+      },
+      error: (error) => {
+        console.error(error);
+      },
+    });
+  }
 
+  searchSubjects(): void {
     this.currentPage = 1;
-
     this.loadSubjects();
-
   }
 
-  openAddForm() {
-
+  openAddForm(): void {
     this.isEdit = false;
-
     this.subjectId = '';
     this.subjectName = '';
     this.subjectCode = '';
+    this.semester = 1;
+    this.credits = 3;
     this.selectedDepartments = [];
-
     this.showForm = true;
-
   }
 
-  openEditForm(subject: any) {
-
+  openEditForm(subject: any): void {
     this.isEdit = true;
-
     this.subjectId = subject._id;
     this.subjectName = subject.name;
     this.subjectCode = subject.code;
-
+    this.semester = subject.semester || 1;
+    this.credits = subject.credits || 3;
     this.selectedDepartments = subject.departments
-      ? subject.departments.map((department: any) => department._id)
+      ? subject.departments.map((d: any) => d._id || d)
       : [];
-
     this.showForm = true;
-
   }
 
-  closeForm() {
-
+  closeForm(): void {
     this.showForm = false;
-
   }
 
-  saveSubject() {
+  toggleDepartment(deptId: string): void {
+    const idx = this.selectedDepartments.indexOf(deptId);
+    if (idx > -1) {
+      this.selectedDepartments.splice(idx, 1);
+    } else {
+      this.selectedDepartments.push(deptId);
+    }
+  }
 
-    if (
-      this.subjectName.trim() === '' ||
-      this.subjectCode.trim() === ''
-    ) {
+  isDeptSelected(deptId: string): boolean {
+    return this.selectedDepartments.includes(deptId);
+  }
 
+  saveSubject(): void {
+    if (!this.subjectName.trim() || !this.subjectCode.trim()) {
       Swal.fire({
         icon: 'warning',
-        title: 'Missing fields',
-        text: 'Please enter subject name and code'
+        title: 'Missing Fields',
+        text: 'Please enter subject name and code',
       });
-
       return;
-
     }
 
     if (this.selectedDepartments.length === 0) {
-
       Swal.fire({
         icon: 'warning',
-        title: 'Department required',
-        text: 'Please select at least one department'
+        title: 'Department Required',
+        text: 'Please select at least one department for this subject',
       });
-
       return;
-
     }
 
     const data = {
-
-      name: this.subjectName,
-      code: this.subjectCode,
-      departments: this.selectedDepartments
-
+      name: this.subjectName.trim(),
+      code: this.subjectCode.trim().toUpperCase(),
+      semester: this.semester,
+      credits: this.credits,
+      departments: this.selectedDepartments,
     };
 
-
     if (this.isEdit) {
-
-      this.subjectService
-        .updateSubject(this.subjectId, data)
-        .subscribe({
-
-          next: (response) => {
-
-            Swal.fire({
-              icon: 'success',
-              title: 'Updated',
-              text: response.message,
-              timer: 1500,
-              showConfirmButton: false
-            });
-
-            this.closeForm();
-            this.loadSubjects();
-
-          },
-
-          error: (error) => {
-
-            Swal.fire({
-              icon: 'error',
-              title: 'Update failed',
-              text: error.error?.message || 'Unable to update subject'
-            });
-
-          }
-
-        });
-
-    } else {
-
-      this.subjectService
-        .createSubject(data)
-        .subscribe({
-
-          next: (response) => {
-
-            Swal.fire({
-              icon: 'success',
-              title: 'Created',
-              text: response.message,
-              timer: 1500,
-              showConfirmButton: false
-            });
-
-            this.closeForm();
-            this.loadSubjects();
-
-          },
-
-          error: (error) => {
-
-            Swal.fire({
-              icon: 'error',
-              title: 'Creation failed',
-              text: error.error?.message || 'Unable to create subject'
-            });
-
-          }
-
-        });
-
-    }
-
-  }
-
-  deleteSubject(id: string) {
-
-    Swal.fire({
-
-      title: 'Delete Subject?',
-      text: 'This subject will be deleted.',
-      icon: 'warning',
-
-      showCancelButton: true,
-
-      confirmButtonText: 'Yes, delete it',
-      cancelButtonText: 'Cancel'
-
-    }).then((result) => {
-
-      if (result.isConfirmed) {
-
-        this.subjectService
-          .deleteSubject(id)
-          .subscribe({
-
-            next: (response) => {
-
-              Swal.fire({
-                icon: 'success',
-                title: 'Deleted',
-                text: response.message,
-                timer: 1500,
-                showConfirmButton: false
-              });
-
-              this.loadSubjects();
-
-            },
-
-            error: (error) => {
-
-              Swal.fire({
-                icon: 'error',
-                title: 'Delete failed',
-                text: error.error?.message || 'Unable to delete subject'
-              });
-
-            }
-
+      this.subjectService.updateSubject(this.subjectId, data).subscribe({
+        next: (response) => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Updated',
+            text: response.message || 'Subject updated successfully',
+            timer: 1500,
+            showConfirmButton: false,
           });
+          this.closeForm();
+          this.loadSubjects();
+        },
+        error: (error) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Update Failed',
+            text: error.error?.message || 'Unable to update subject',
+          });
+        },
+      });
+    } else {
+      this.subjectService.createSubject(data).subscribe({
+        next: (response) => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Created',
+            text: response.message || 'Subject created successfully',
+            timer: 1500,
+            showConfirmButton: false,
+          });
+          this.closeForm();
+          this.loadSubjects();
+        },
+        error: (error) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Creation Failed',
+            text: error.error?.message || 'Unable to create subject',
+          });
+        },
+      });
+    }
+  }
 
+  deleteSubject(id: string): void {
+    Swal.fire({
+      title: 'Delete Subject?',
+      text: 'Are you sure you want to delete this course?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      confirmButtonText: 'Yes, delete it',
+      cancelButtonText: 'Cancel',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.subjectService.deleteSubject(id).subscribe({
+          next: (response) => {
+            Swal.fire({
+              icon: 'success',
+              title: 'Deleted',
+              text: response.message || 'Subject deleted',
+              timer: 1500,
+              showConfirmButton: false,
+            });
+            this.loadSubjects();
+          },
+          error: (error) => {
+            Swal.fire({
+              icon: 'error',
+              title: 'Delete Failed',
+              text: error.error?.message || 'Unable to delete subject',
+            });
+          },
+        });
       }
-
     });
-
   }
 
-  previousPage() {
-
+  previousPage(): void {
     if (this.currentPage > 1) {
-
       this.currentPage--;
-
       this.loadSubjects();
-
     }
-
   }
 
-  nextPage() {
-
+  nextPage(): void {
     if (this.currentPage < this.totalPages) {
-
       this.currentPage++;
-
       this.loadSubjects();
-
     }
-
   }
 
-  exportToExcel() {
-
-    const data = this.subjects.map((subject) => {
-
-      return {
-
-        Name: subject.name,
-
-        Code: subject.code,
-
-        Departments: subject.departments
-          ? subject.departments
-              .map((department: any) => department.name)
-              .join(', ')
-          : 'Not Assigned'
-
-      };
-
-    });
+  exportToExcel(): void {
+    const data = this.subjects.map((sub) => ({
+      Code: sub.code,
+      Name: sub.name,
+      Semester: sub.semester || 1,
+      Credits: sub.credits || 3,
+      Departments: sub.departments
+        ? sub.departments.map((d: any) => d.name).join(', ')
+        : 'None',
+    }));
 
     const worksheet = XLSX.utils.json_to_sheet(data);
-
     const workbook = XLSX.utils.book_new();
-
-    XLSX.utils.book_append_sheet(
-      workbook,
-      worksheet,
-      'Subjects'
-    );
-
-    XLSX.writeFile(
-      workbook,
-      'subjects.xlsx'
-    );
-
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Subjects');
+    XLSX.writeFile(workbook, 'campuscore_subjects.xlsx');
   }
-
 }

@@ -1,0 +1,168 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Users & Role Directory</h1>
+      <p class="page-subtitle">Manage system users, credentials, role-based permissions, and departmental bindings</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-secondary" (click)="exportToExcel()">Export Excel</button>
+      <button class="btn btn-primary" (click)="openAddForm()">+ Add User</button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-toolbar">
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by name, email, roll no..."
+          [(ngModel)]="search"
+          (input)="onFilterChange()"
+        />
+
+        <select class="form-control" style="width: 140px;" [(ngModel)]="roleFilter" (change)="onFilterChange()">
+          <option value="">All Roles</option>
+          <option value="admin">Admin</option>
+          <option value="hod">HOD</option>
+          <option value="faculty">Faculty</option>
+          <option value="student">Student</option>
+        </select>
+
+        <select class="form-control" style="width: 180px;" [(ngModel)]="departmentFilter" (change)="onFilterChange()">
+          <option value="">All Departments</option>
+          @for (d of departments; track d._id) {
+            <option [value]="d._id">{{ d.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div style="font-size: 0.825rem; color: #64748b;">
+        Showing {{ users.length }} of {{ totalItems }} users
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Reg / Emp No</th>
+          <th>Contact</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of users; track u._id) {
+          <tr>
+            <td>
+              <strong>{{ u.name }}</strong>
+              <div style="font-size: 0.75rem; color: #64748b;">{{ u.email }}</div>
+            </td>
+            <td>
+              @switch (u.role) {
+                @case ('admin') { <span class="badge badge-neutral" style="color: #4338ca; background: #e0e7ff;">Admin</span> }
+                @case ('hod') { <span class="badge badge-neutral" style="color: #0369a1; background: #e0f2fe;">HOD</span> }
+                @case ('faculty') { <span class="badge badge-neutral" style="color: #047857; background: #d1fae5;">Faculty</span> }
+                @case ('student') { <span class="badge badge-neutral" style="color: #475569; background: #f1f5f9;">Student</span> }
+              }
+            </td>
+            <td>{{ u.department?.name || 'Institutional' }}</td>
+            <td>{{ u.regNo || '—' }}</td>
+            <td>{{ u.phone || '—' }}</td>
+            <td style="text-align: right;">
+              <button class="btn btn-secondary btn-sm" style="margin-right: 6px;" (click)="openEditForm(u)">
+                Edit
+              </button>
+              <button class="btn btn-danger btn-sm" (click)="deleteUser(u._id)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        }
+        @if (users.length === 0) {
+          <tr>
+            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 32px;">
+              No users matching query.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <div class="pagination-controls">
+        <button class="btn btn-secondary btn-sm" [disabled]="currentPage <= 1" (click)="currentPage = currentPage - 1; loadUsers()">
+          Previous
+        </button>
+        <button class="btn btn-secondary btn-sm" [disabled]="currentPage >= totalPages" (click)="currentPage = currentPage + 1; loadUsers()">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Modal Form -->
+  @if (showForm) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">{{ isEdit ? 'Edit User' : 'Register New User' }}</h2>
+          <button class="modal-close" (click)="closeForm()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="name" placeholder="e.g. John Doe" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" class="form-control" [(ngModel)]="email" placeholder="john@campuscore.edu" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ isEdit ? 'New Password (leave blank to keep current)' : 'Password *' }}</label>
+            <input type="password" class="form-control" [(ngModel)]="password" placeholder="••••••••" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label">Role *</label>
+              <select class="form-control" [(ngModel)]="role">
+                <option value="student">Student</option>
+                <option value="faculty">Faculty</option>
+                <option value="hod">HOD</option>
+                <option value="admin">Administrator</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department</label>
+              <select class="form-control" [(ngModel)]="departmentId">
+                <option value="">None / All</option>
+                @for (d of departments; track d._id) {
+                  <option [value]="d._id">{{ d.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label">Roll / Employee Number</label>
+              <input type="text" class="form-control" [(ngModel)]="regNo" placeholder="e.g. 21CS001" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="text" class="form-control" [(ngModel)]="phone" placeholder="+91 9876543210" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+          <button class="btn btn-primary" (click)="saveUser()">
+            {{ isEdit ? 'Save Changes' : 'Create User' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

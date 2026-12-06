@@ -1,0 +1,259 @@
+{
+  "info": {
+    "_postman_id": "campuscore-api-v1",
+    "name": "CampusCore API Collection",
+    "description": "Complete REST API contract for CampusCore: College Management & Attendance System. Covers 4-tier RBAC (Admin, HOD, Faculty, Student), attendance analytics, low-attendance detection, audit logging, filtering, and pagination.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "authToken", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "0. Health & Smoke Test",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:5000/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login - Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) { pm.collectionVariables.set('authToken', jsonData.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@campuscore.edu\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login - Faculty",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"prof.sharma@campuscore.edu\",\n  \"password\": \"Faculty@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login - Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice.cse@campuscore.edu\",\n  \"password\": \"Student@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Departments",
+      "item": [
+        {
+          "name": "Get Departments (Pagination & Search)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/departments?page=1&limit=10&search="
+          }
+        },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mechanical Engineering\",\n  \"code\": \"MECH\",\n  \"description\": \"Department of Mechanical & Automation Engineering\"\n}"
+            },
+            "url": "{{baseUrl}}/departments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Subjects",
+      "item": [
+        {
+          "name": "Get Subjects (Filter & Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/subjects?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Create Subject",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Software Engineering Principles\",\n  \"code\": \"CS402\",\n  \"semester\": 5,\n  \"credits\": 3,\n  \"departments\": []\n}"
+            },
+            "url": "{{baseUrl}}/subjects"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Users & RBAC",
+      "item": [
+        {
+          "name": "Get All Users (Filtered by Role)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/users?role=student&page=1&limit=10"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"George Washington\",\n  \"email\": \"george.cse@campuscore.edu\",\n  \"password\": \"Student@123\",\n  \"role\": \"student\",\n  \"regNo\": \"21CS005\",\n  \"semester\": 4\n}"
+            },
+            "url": "{{baseUrl}}/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Attendance & Analytics",
+      "item": [
+        {
+          "name": "Mark Attendance (Single Record - Faculty)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": \"STUDENT_ID_HERE\",\n  \"subject\": \"SUBJECT_ID_HERE\",\n  \"date\": \"2026-11-20\",\n  \"status\": \"present\"\n}"
+            },
+            "url": "{{baseUrl}}/attendance"
+          }
+        },
+        {
+          "name": "Mark Batch Attendance (Whole Class - Faculty)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"SUBJECT_ID_HERE\",\n  \"date\": \"2026-11-20\",\n  \"records\": [\n    { \"student\": \"STUDENT_1_ID\", \"status\": \"present\" },\n    { \"student\": \"STUDENT_2_ID\", \"status\": \"absent\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/attendance/batch"
+          }
+        },
+        {
+          "name": "Student Attendance Summary (Overall %)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/attendance/student/summary"
+          }
+        },
+        {
+          "name": "Student Low-Attendance Trigger (<75%)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/attendance/student/low-attendance?minimum=75"
+          }
+        },
+        {
+          "name": "HOD Department Analytics & Low Attendance List",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/attendance/hod/low-attendance?minimum=75"
+          }
+        },
+        {
+          "name": "Admin System-Wide Analytics Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/attendance/admin/summary"
+          }
+        },
+        {
+          "name": "Admin Department-Wise Telemetry",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/attendance/admin/departments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Security & Audit Trail",
+      "item": [
+        {
+          "name": "Get Audit Logs (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/audit-logs?page=1&limit=20"
+          }
+        }
+      ]
+    }
+  ]
+}

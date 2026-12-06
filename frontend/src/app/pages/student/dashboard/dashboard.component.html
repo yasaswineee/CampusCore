@@ -1,38 +1,104 @@
-<div class="dashboard">
-
-  <h1>Student Dashboard</h1>
-  <p>Welcome to CampusCore</p>
-
-  <div class="cards">
-
-    <div class="card">
-      <h3>My Subjects</h3>
-      <h2>0</h2>
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Academic Attendance</h1>
+      <p class="page-subtitle">Personal attendance analytics, institutional threshold monitoring, and subject logs</p>
     </div>
-
-    <div class="card">
-      <h3>Classes Attended</h3>
-      <h2>0</h2>
-    </div>
-
-    <div class="card">
-      <h3>Total Classes</h3>
-      <h2>0</h2>
-    </div>
-
-    <div class="card">
-      <h3>Attendance</h3>
-      <h2>0%</h2>
-    </div>
-
+    <a routerLink="/student/attendance" class="btn btn-secondary btn-sm">Full Attendance History</a>
   </div>
 
-  <div class="welcome-box">
-    <h2>Student Portal</h2>
-    <p>
-      View your subjects, attendance percentage
-      and low-attendance subjects.
-    </p>
+  <!-- Critical/Warning Low Attendance Alert Banner (Resume Requirement) -->
+  @if (summary.isLowAttendance || lowAttendanceSubjects.length > 0) {
+    <div class="alert alert-warning" style="border-left: 4px solid #d97706;">
+      <div>
+        <strong>Low Attendance Warning:</strong>
+        Your attendance is currently below the mandatory <strong>75% institutional requirement</strong>
+        @if (lowAttendanceSubjects.length > 0) {
+          in {{ lowAttendanceSubjects.length }} subject(s). Please attend upcoming lectures to maintain exam eligibility.
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Metric Summary Cards -->
+  <div class="stats-grid">
+    <div class="stat-card" [style.border-top]="summary.percentage < 75 ? '3px solid #dc2626' : '3px solid #16a34a'">
+      <div class="stat-label">Overall Percentage</div>
+      <div class="stat-value" [ngClass]="summary.percentage < 75 ? 'text-warning' : ''">
+        {{ summary.percentage }}%
+      </div>
+      <div class="stat-subtext">Requirement: &ge;75%</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Classes Attended</div>
+      <div class="stat-value" style="color: #16a34a;">{{ summary.present }}</div>
+      <div class="stat-subtext">Present sessions</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Classes Missed</div>
+      <div class="stat-value" style="color: #dc2626;">{{ summary.absent }}</div>
+      <div class="stat-subtext">Absent sessions</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Total Conducted</div>
+      <div class="stat-value">{{ summary.totalClasses }}</div>
+      <div class="stat-subtext">All subject hours</div>
+    </div>
   </div>
 
+  <!-- Subject Attendance Breakdown -->
+  <div class="table-card">
+    <div class="table-toolbar">
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 600; color: #0f172a;">Course-wise Attendance Overview</h3>
+        <span style="font-size: 0.8rem; color: #64748b;">Detailed attendance standing across enrolled courses</span>
+      </div>
+      <a routerLink="/student/subjects" class="btn btn-secondary btn-sm">View Full Table</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Subject Name</th>
+          <th>Attended</th>
+          <th>Total Hours</th>
+          <th>Attendance Rate</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of subjectStats; track s.subject._id) {
+          <tr>
+            <td><strong style="color: #1e40af;">{{ s.subject.code }}</strong></td>
+            <td><strong>{{ s.subject.name }}</strong></td>
+            <td>{{ s.present }}</td>
+            <td>{{ s.totalClasses }}</td>
+            <td>
+              <strong>{{ s.percentage }}%</strong>
+            </td>
+            <td>
+              @if (s.percentage >= 75) {
+                <span class="badge badge-present">Safe (&ge;75%)</span>
+              } @else if (s.percentage >= 65) {
+                <span class="badge badge-warning">Shortage (&lt;75%)</span>
+              } @else {
+                <span class="badge badge-absent">Critical (&lt;65%)</span>
+              }
+            </td>
+          </tr>
+        }
+        @if (subjectStats.length === 0) {
+          <tr>
+            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 28px;">
+              No course sessions recorded yet.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </div>

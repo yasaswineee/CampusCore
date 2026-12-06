@@ -1,0 +1,40 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Department Faculty</h1>
+      <p class="page-subtitle">Faculty members assigned to your academic department</p>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Faculty Member</th>
+          <th>Institutional Email</th>
+          <th>Employee ID</th>
+          <th>Contact Phone</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of facultyList; track f._id) {
+          <tr>
+            <td><strong>{{ f.name }}</strong></td>
+            <td>{{ f.email }}</td>
+            <td>{{ f.regNo || '—' }}</td>
+            <td>{{ f.phone || '—' }}</td>
+            <td><span class="badge badge-present">Active</span></td>
+          </tr>
+        }
+        @if (facultyList.length === 0) {
+          <tr>
+            <td colspan="5" style="text-align: center; color: #94a3b8; padding: 32px;">
+              No faculty found assigned to this department.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
