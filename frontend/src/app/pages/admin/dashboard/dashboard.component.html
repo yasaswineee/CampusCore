@@ -1,38 +1,105 @@
-<div class="dashboard">
-
-  <h1>Admin Dashboard</h1>
-  <p>Welcome to CampusCore</p>
-
-  <div class="cards">
-
-    <div class="card">
-      <h3>Departments</h3>
-      <h2>0</h2>
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Institution Overview</h1>
+      <p class="page-subtitle">Real-time academic metrics, departmental analytics, and attendance telemetry</p>
     </div>
-
-    <div class="card">
-      <h3>Subjects</h3>
-      <h2>0</h2>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" (click)="loadStats()">
+        Refresh Metrics
+      </button>
     </div>
-
-    <div class="card">
-      <h3>Faculty</h3>
-      <h2>0</h2>
-    </div>
-
-    <div class="card">
-      <h3>Students</h3>
-      <h2>0</h2>
-    </div>
-
   </div>
 
-  <div class="welcome-box">
-    <h2>Welcome, Admin</h2>
-    <p>
-      Use the sidebar to manage departments, subjects,
-      faculty, students and attendance.
-    </p>
+  <!-- Key Metrics Row -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Academic Departments</div>
+      <div class="stat-value">{{ systemStats.department }}</div>
+      <div class="stat-subtext">Active departments</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Enrolled Students</div>
+      <div class="stat-value">{{ systemStats.student }}</div>
+      <div class="stat-subtext">Total active students</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Teaching Faculty</div>
+      <div class="stat-value">{{ systemStats.faculty }}</div>
+      <div class="stat-subtext">Across all branches</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Curricular Subjects</div>
+      <div class="stat-value">{{ systemStats.subject }}</div>
+      <div class="stat-subtext">Offered courses</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Institutional Attendance</div>
+      <div class="stat-value" [ngClass]="{'text-warning': attendanceStats.percentage < 75}">
+        {{ attendanceStats.percentage }}%
+      </div>
+      <div class="stat-subtext">{{ attendanceStats.present }} present / {{ attendanceStats.totalRecords }} marked</div>
+    </div>
   </div>
 
+  <!-- Department Analytics Table -->
+  <div class="table-card">
+    <div class="table-toolbar">
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 600; color: #0f172a;">Departmental Performance & Telemetry</h3>
+        <span style="font-size: 0.8rem; color: #64748b;">Aggregate attendance tracking per academic discipline</span>
+      </div>
+      <a routerLink="/admin/departments" class="btn btn-secondary btn-sm">
+        Manage Departments
+      </a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th>Code</th>
+          <th>Students</th>
+          <th>Faculty</th>
+          <th>Total Classes</th>
+          <th>Attendance Rate</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (dept of departmentsSummary; track dept.department.id) {
+          <tr>
+            <td><strong>{{ dept.department.name }}</strong></td>
+            <td><span class="badge badge-neutral">{{ dept.department.code }}</span></td>
+            <td>{{ dept.students }}</td>
+            <td>{{ dept.faculty }}</td>
+            <td>{{ dept.attendance.totalRecords }}</td>
+            <td>
+              <strong>{{ dept.attendance.percentage }}%</strong>
+            </td>
+            <td>
+              @if (dept.attendance.percentage >= 75) {
+                <span class="badge badge-present">Normal (>=75%)</span>
+              } @else if (dept.attendance.totalRecords === 0) {
+                <span class="badge badge-neutral">No Sessions</span>
+              } @else {
+                <span class="badge badge-warning">Low (&lt;75%)</span>
+              }
+            </td>
+          </tr>
+        }
+        @if (departmentsSummary.length === 0) {
+          <tr>
+            <td colspan="7" style="text-align: center; color: #94a3b8; padding: 24px;">
+              No department telemetry recorded yet.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </div>

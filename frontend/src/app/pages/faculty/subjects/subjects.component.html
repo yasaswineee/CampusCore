@@ -1,0 +1,45 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Allocated Teaching Subjects</h1>
+      <p class="page-subtitle">Courses assigned for teaching instruction this semester</p>
+    </div>
+    <a routerLink="/faculty/attendance/mark" class="btn btn-primary">Take Attendance</a>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Subject Name</th>
+          <th>Semester</th>
+          <th>Credit Value</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of subjects; track s._id) {
+          <tr>
+            <td><strong style="color: #1e40af;">{{ s.code }}</strong></td>
+            <td><strong>{{ s.name }}</strong></td>
+            <td>Semester {{ s.semester || 1 }}</td>
+            <td>{{ s.credits || 3 }} Credits</td>
+            <td style="text-align: right;">
+              <a routerLink="/faculty/attendance/mark" class="btn btn-primary btn-sm">
+                Take Attendance
+              </a>
+            </td>
+          </tr>
+        }
+        @if (subjects.length === 0) {
+          <tr>
+            <td colspan="5" style="text-align: center; color: #94a3b8; padding: 32px;">
+              No subjects assigned.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

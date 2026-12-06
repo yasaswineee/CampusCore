@@ -1,31 +1,65 @@
-<div class="login-container">
-  <div class="login-box">
-    <h1>CampusCore</h1>
-    <p class="subtitle">
-      College Management System
-    </p>
-    <form (ngSubmit)="login()">
-      <div class="form-group">
-        <label>Email</label>
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="brand-badge">CC</div>
+      <h1 class="brand-title">CampusCore</h1>
+      <p class="brand-subtitle">College Management & Attendance System</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert-box">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <form (ngSubmit)="login()" class="login-form">
+      <div class="field-group">
+        <label for="email" class="field-label">Institutional Email</label>
         <input
+          id="email"
           type="email"
           name="email"
+          class="field-input"
           [(ngModel)]="email"
-          placeholder="Enter your email"
-        >
+          placeholder="e.g. admin@campuscore.edu"
+          required
+        />
       </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input>
+
+      <div class="field-group">
+        <label for="password" class="field-label">Password</label>
+        <input
+          id="password"
           type="password"
           name="password"
+          class="field-input"
           [(ngModel)]="password"
-          placeholder="Enter your password"
-        >
+          placeholder="••••••••"
+          required
+        />
       </div>
-      <button type="submit">
-        Login
+
+      <button type="submit" class="submit-btn" [disabled]="loading">
+        {{ loading ? 'Authenticating...' : 'Sign In to Portal' }}
       </button>
     </form>
+
+    <div class="demo-section">
+      <span class="demo-title">Quick Demo Login</span>
+      <div class="demo-buttons">
+        <button type="button" class="demo-chip" (click)="fillDemo('admin@campuscore.edu', 'Admin@123')">
+          Admin
+        </button>
+        <button type="button" class="demo-chip" (click)="fillDemo('hod.cse@campuscore.edu', 'Hod@123')">
+          HOD CSE
+        </button>
+        <button type="button" class="demo-chip" (click)="fillDemo('prof.sharma@campuscore.edu', 'Faculty@123')">
+          Faculty
+        </button>
+        <button type="button" class="demo-chip" (click)="fillDemo('alice.cse@campuscore.edu', 'Student@123')">
+          Student
+        </button>
+      </div>
+    </div>
   </div>
 </div>

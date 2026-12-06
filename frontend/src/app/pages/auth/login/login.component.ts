@@ -1,70 +1,68 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  email='';
-  password='';
+  email = '';
+  password = '';
+  loading = false;
+  errorMessage = '';
 
-  constructor(private authservice:AuthService, private router:Router){}
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
-  login(){
-    if(this.email===''||this.password===''){
-      swal.fire({
-        icon:'warning',
-        title:'Missing Information',
-        text:'Please enter your email and password'
-      });
+  fillDemo(email: string, pass: string): void {
+    this.email = email;
+    this.password = pass;
+    this.errorMessage = '';
+  }
 
+  login(): void {
+    if (!this.email || !this.password) {
+      this.errorMessage = 'Please enter both email and password';
       return;
     }
 
-    this.authService.login(this.email,this.password).subscribe({
-      next:response=>{
-        this.authService.saveLoginData(response);
+    this.loading = true;
+    this.errorMessage = '';
 
-        swal.fire({
-          icon:'success',
-          title:'Login Successful',
-          text:'Welcome to CampusCore',
-          timer:1500,
-          showConfirmButton:false
-        });
-
-        if(response.user.role==="admin"){
-          this.router.navigate(['/admin/dashboard']);
-        }
-
-        if(response.user.role==='hod'){
-          this.router.navigate(['/hod/dashboard']);
-        }
-
-        if(response.user.role==='faculty'){
-          this.router.navigate(['/faculty/dashboard']);
-        }
-
-        if(response.user.role==='student'){
-          this.router.navigate(['/student/dashboard']);
+    this.authService.login(this.email, this.password).subscribe({
+      next: (response) => {
+        this.loading = false;
+        const role = response.user?.role;
+        switch (role) {
+          case 'admin':
+            this.router.navigate(['/admin/dashboard']);
+            break;
+          case 'hod':
+            this.router.navigate(['/hod/dashboard']);
+            break;
+          case 'faculty':
+            this.router.navigate(['/faculty/dashboard']);
+            break;
+          case 'student':
+            this.router.navigate(['/student/dashboard']);
+            break;
+          default:
+            this.router.navigate(['/login']);
         }
       },
-
-      error: (error)=>{
-        swal.fire({
-          icon:'error',
-          title:'Login Failed',
-          text:error.error?.message|| "Invalid email or password"
-        });
-      }
+      error: (error) => {
+        this.loading = false;
+        this.errorMessage =
+          error.error?.message || 'Invalid email or password. Please try again.';
+      },
     });
   }
-
 }

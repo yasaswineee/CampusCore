@@ -1,0 +1,99 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Take Daily Attendance</h1>
+      <p class="page-subtitle">Batch attendance marking interface with low-latency status toggles</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-secondary btn-sm" (click)="markAll('present')">
+        Mark All Present
+      </button>
+      <button class="btn btn-secondary btn-sm" (click)="markAll('absent')">
+        Mark All Absent
+      </button>
+      <button class="btn btn-primary" [disabled]="submitting || students.length === 0" (click)="submitAttendance()">
+        {{ submitting ? 'Saving...' : 'Submit Session Attendance' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Session Selector Card -->
+  <div class="table-card" style="padding: 20px; margin-bottom: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end;">
+      <div>
+        <label class="form-label">Teaching Course / Subject *</label>
+        <select class="form-control" [(ngModel)]="selectedSubjectId">
+          @for (s of subjects; track s._id) {
+            <option [value]="s._id">{{ s.code }} — {{ s.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label">Lecture Session Date *</label>
+        <input type="date" class="form-control" [(ngModel)]="selectedDate" />
+      </div>
+
+      <div style="display: flex; gap: 16px;">
+        <div class="stat-card" style="flex: 1; padding: 12px 16px;">
+          <div class="stat-label">Present</div>
+          <div style="font-size: 1.25rem; font-weight: 700; color: #16a34a;">{{ getPresentCount() }}</div>
+        </div>
+        <div class="stat-card" style="flex: 1; padding: 12px 16px;">
+          <div class="stat-label">Absent</div>
+          <div style="font-size: 1.25rem; font-weight: 700; color: #dc2626;">{{ getAbsentCount() }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Roster Table -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Student Name</th>
+          <th>Institutional Email</th>
+          <th>Semester</th>
+          <th style="text-align: center; width: 160px;">Attendance Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (st of students; track st._id) {
+          <tr>
+            <td><strong>{{ st.regNo || '—' }}</strong></td>
+            <td><strong>{{ st.name }}</strong></td>
+            <td style="color: #64748b;">{{ st.email }}</td>
+            <td>Semester {{ st.semester || 1 }}</td>
+            <td style="text-align: center;">
+              <button
+                type="button"
+                class="btn btn-sm"
+                [ngClass]="attendanceMap[st._id] === 'present' ? 'btn-primary' : 'btn-danger'"
+                style="width: 110px;"
+                (click)="toggleStatus(st._id)"
+              >
+                {{ attendanceMap[st._id] === 'present' ? '✓ Present' : '✗ Absent' }}
+              </button>
+            </td>
+          </tr>
+        }
+        @if (students.length === 0 && !loadingStudents) {
+          <tr>
+            <td colspan="5" style="text-align: center; color: #94a3b8; padding: 32px;">
+              No students enrolled in your department.
+            </td>
+          </tr>
+        }
+        @if (loadingStudents) {
+          <tr>
+            <td colspan="5" style="text-align: center; color: #64748b; padding: 32px;">
+              Loading student roster...
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,36 +1,36 @@
-import { Component } from '@angular/core';
-import {Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import{ AuthService} from '../../../core/services/auth.service';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [
-    RouterLink,
-    RouterLinkActive,
-    RouterOutlet
-  ],
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './main-layout.component.html',
-  styleUrl: './main-layout.component.scss'
+  styleUrl: './main-layout.component.scss',
 })
-export class MainLayoutComponent {
-
-  userName = '';
+export class MainLayoutComponent implements OnInit {
+  userName = 'User';
   userRole = '';
+  userEmail = '';
 
-  constructor(private authservice:AuthService, private router:Router){
-    const user=this.authservice.getUser();
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
-    if(user){
-      this.userName=user.name;
-      this.userRole=user.role;
+  ngOnInit(): void {
+    const user = this.authService.getUser();
+    if (user) {
+      this.userName = user.name || 'User';
+      this.userRole = user.role || '';
+      this.userEmail = user.email || '';
     }
-
-    
   }
 
-  logOut(){
-      this.authService.logOut();
-      this.router.navigate(['/login']);
-    }
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
 }

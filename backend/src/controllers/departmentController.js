@@ -1,145 +1,190 @@
 const Department = require("../models/Department");
+const User = require("../models/User");
+const { logAudit } = require("../utils/auditLogger");
 
-const createDepartment = async(req,res) => {
-    try{
-        const {name,code}=req.body;
+const createDepartment = async (req, res, next) => {
+  try {
+    const { name, code, description, hod } = req.body;
 
-        const newDepartment = await Department.create({
-            name,
-            code
-        });
-
-        res.status(201).json({
-
-            message:"Department created successfully",
-            department: newDepartment
-        });
-
-
-    }catch(error) {
-
-        res.status(500).json({
-
-            message:error.message
-
-        });
+    if (!name || !code) {
+      return res.status(400).json({
+        success: false,
+        message: "Department name and code are required",
+      });
     }
+
+    const existingCode = await Department.findOne({ code: code.toUpperCase() });
+    if (existingCode) {
+      return res.status(400).json({
+        success: false,
+        message: "Department code already exists",
+      });
+    }
+
+    const newDepartment = await Department.create({
+      name,
+      code: code.toUpperCase(),
+      description: description || "",
+      hod: hod || null,
+    });
+
+    if (hod) {
+      await User.findByIdAndUpdate(hod, { department: newDepartment._id, role: "hod" });
+    }
+
+    await logAudit({
+      req,
+      action: "CREATE_DEPARTMENT",
+      resource: "Department",
+      details: { name: newDepartment.name, code: newDepartment.code, id: newDepartment._id },
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Department created successfully",
+      department: newDepartment,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-const getDepartments = async (req, res) => {
-    try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 10;
-        const search = req.query.search || "";
+const getDepartments = async (req, res, next) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const search = req.query.search || "";
 
-        const skip = (page - 1) * limit;
+    const skip = (page - 1) * limit;
 
-        const filter = search
-            ? {
-                $or: [
-                    { name: { $regex: search, $options: "i" } },
-                    { code: { $regex: search, $options: "i" } }
-                ]
-            }
-            : {};
-
-        const total = await Department.countDocuments(filter);
-
-        const departments = await Department.find(filter)
-            .populate("hod")
-            .skip(skip)
-            .limit(limit);
-
-        res.status(200).json({
-            message: "Departments retrieved successfully",
-            pagination: {
-                currentPage: page,
-                totalPages: Math.ceil(total / limit),
-                totalItems: total,
-                limit
-            },
-            departments
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
-};
-
-const getDepartmentById = async(req, res)=>{
-    try{
-        const department = await Department.findById(req.params.id).populate("hod");
-
-        if(!department){
-            return res.status(404).json({
-                message:"Department not found"
-            });
+    const filter = search
+      ? {
+          $or: [
+            { name: { $regex: search, $options: "i" } },
+            { code: { $regex: search, $options: "i" } },
+          ],
         }
+      : {};
 
+    const total = await Department.countDocuments(filter);
 
-        res.status(200).json({
-            message:"Department retrieved successfully",
-            department: department
-        });
-    }
+    const departments = await Department.find(filter)
+      .populate("hod", "name email")
+      .sort({ name: 1 })
+      .skip(skip)
+      .limit(limit);
 
-    catch(error){
-        res.status(500).json({
-            message:error.message
-        });
-    }
+    res.status(200).json({
+      success: true,
+      message: "Departments retrieved successfully",
+      pagination: {
+        currentPage: page,
+        totalPages: Math.ceil(total / limit) || 1,
+        totalItems: total,
+        limit,
+      },
+      departments,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-const updateDepartment = async(req,res)=>{
-    try{
-        const {name,code,hod} = req.body;
-        const department = await Department.findByIdAndUpdate(req.params.id,{
-            name,code,hod
-        },{new:true});
+const getDepartmentById = async (req, res, next) => {
+  try {
+    const department = await Department.findById(req.params.id).populate("hod", "name email");
 
-        if(!department){
-            return res.status(404).json({
-                message:"Department not found"
-            });
-        }
-
-        res.status(200).json({
-            message:"Department updated succesfully",
-            department:department
-        });
-        
-
+    if (!department) {
+      return res.status(404).json({
+        success: false,
+        message: "Department not found",
+      });
     }
 
-    catch(error){
-        res.status(500).json({
-            message:error.message
-        });
-    }
+    res.status(200).json({
+      success: true,
+      department,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-const deleteDepartment = async(req,res)=>{
-    try{
-        const department = await Department.findByIdAndDelete(req.params.id);
-        if(!department){
-            return res.status(404).json({
-                message:"Department not found"
-            });
-        }
-        res.status(200).json({
-            message:"Department deleted successfully"
-        });
+const updateDepartment = async (req, res, next) => {
+  try {
+    const { name, code, hod, description, isActive } = req.body;
 
+    const department = await Department.findById(req.params.id);
+    if (!department) {
+      return res.status(404).json({
+        success: false,
+        message: "Department not found",
+      });
     }
 
-    catch(error){
-        res.status(500).json({ 
-            message:error.message
-        });
-           
+    if (name) department.name = name;
+    if (code) department.code = code.toUpperCase();
+    if (description !== undefined) department.description = description;
+    if (isActive !== undefined) department.isActive = isActive;
+
+    if (hod !== undefined) {
+      department.hod = hod || null;
+      if (hod) {
+        await User.findByIdAndUpdate(hod, { department: department._id, role: "hod" });
+      }
     }
+
+    await department.save();
+
+    await logAudit({
+      req,
+      action: "UPDATE_DEPARTMENT",
+      resource: "Department",
+      details: { name: department.name, code: department.code, id: department._id },
+    });
+
+    const updated = await Department.findById(department._id).populate("hod", "name email");
+
+    res.status(200).json({
+      success: true,
+      message: "Department updated successfully",
+      department: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-module.exports = {createDepartment, getDepartments, getDepartmentById, updateDepartment, deleteDepartment};
+const deleteDepartment = async (req, res, next) => {
+  try {
+    const department = await Department.findByIdAndDelete(req.params.id);
+    if (!department) {
+      return res.status(404).json({
+        success: false,
+        message: "Department not found",
+      });
+    }
+
+    await logAudit({
+      req,
+      action: "DELETE_DEPARTMENT",
+      resource: "Department",
+      details: { name: department.name, code: department.code, id: department._id },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Department deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createDepartment,
+  getDepartments,
+  getDepartmentById,
+  updateDepartment,
+  deleteDepartment,
+};

@@ -1,288 +1,164 @@
-<div class="page">
-
+<div class="page-container">
   <div class="page-header">
-
     <div>
-      <h1>Subjects</h1>
-      <p>Manage college subjects</p>
+      <h1 class="page-title">Curricular Subjects</h1>
+      <p class="page-subtitle">Configure courses, course codes, credit distribution, and departmental mappings</p>
     </div>
-
-    <button
-      class="add-btn"
-      (click)="openAddForm()">
-
-      + Add Subject
-
-    </button>
-
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-secondary" (click)="exportToExcel()">
+        Export Excel
+      </button>
+      <button class="btn btn-primary" (click)="openAddForm()">
+        + Add Subject
+      </button>
+    </div>
   </div>
 
-
-  <!-- SEARCH AND EXPORT -->
-
-  <div class="toolbar">
-
-    <div class="search-box">
-
+  <div class="table-card">
+    <div class="table-toolbar">
       <input
         type="text"
+        class="search-input"
+        placeholder="Search subjects by name or code..."
         [(ngModel)]="search"
-        placeholder="Search subject..."
-        (keyup.enter)="searchSubjects()"
-      >
-
-      <button (click)="searchSubjects()">
-        Search
-      </button>
-
+        (input)="searchSubjects()"
+      />
+      <div style="font-size: 0.825rem; color: #64748b;">
+        Showing {{ subjects.length }} of {{ totalItems }} records
+      </div>
     </div>
-
-
-    <button
-      class="export-btn"
-      (click)="exportToExcel()">
-
-      Export to Excel
-
-    </button>
-
-  </div>
-
-
-  <!-- TABLE -->
-
-  <div class="table-container">
 
     <table>
-
       <thead>
-
         <tr>
-
-          <th>Name</th>
-
-          <th>Code</th>
-
-          <th>Departments</th>
-
-          <th>Actions</th>
-
+          <th>Subject Code</th>
+          <th>Subject Name</th>
+          <th>Semester</th>
+          <th>Credits</th>
+          <th>Departments Assigned</th>
+          <th style="text-align: right;">Actions</th>
         </tr>
-
       </thead>
-
-
       <tbody>
-
-        <tr *ngFor="let subject of subjects">
-
-          <td>
-            {{ subject.name }}
-          </td>
-
-          <td>
-            {{ subject.code }}
-          </td>
-
-          <td>
-
-            <span
-              *ngFor="let department of subject.departments">
-
-              {{ department.name }}
-
-            </span>
-
-          </td>
-
-          <td>
-
-            <button
-              class="edit-btn"
-              (click)="openEditForm(subject)">
-
-              Edit
-
-            </button>
-
-            <button
-              class="delete-btn"
-              (click)="deleteSubject(subject._id)">
-
-              Delete
-
-            </button>
-
-          </td>
-
-        </tr>
-
-
-        <tr *ngIf="subjects.length === 0">
-
-          <td
-            colspan="4"
-            class="no-data">
-
-            No subjects found
-
-          </td>
-
-        </tr>
-
+        @for (sub of subjects; track sub._id) {
+          <tr>
+            <td><strong style="color: #1e40af;">{{ sub.code }}</strong></td>
+            <td><strong>{{ sub.name }}</strong></td>
+            <td>Semester {{ sub.semester || 1 }}</td>
+            <td>{{ sub.credits || 3 }} Credits</td>
+            <td>
+              @for (d of sub.departments; track d._id || d) {
+                <span class="badge badge-neutral" style="margin-right: 4px;">{{ d.code || d.name || 'Dept' }}</span>
+              }
+              @if (!sub.departments || sub.departments.length === 0) {
+                <span class="badge badge-warning">Unmapped</span>
+              }
+            </td>
+            <td style="text-align: right;">
+              <button class="btn btn-secondary btn-sm" style="margin-right: 6px;" (click)="openEditForm(sub)">
+                Edit
+              </button>
+              <button class="btn btn-danger btn-sm" (click)="deleteSubject(sub._id)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        }
+        @if (subjects.length === 0) {
+          <tr>
+            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 32px;">
+              No subjects found.
+            </td>
+          </tr>
+        }
       </tbody>
-
     </table>
 
-  </div>
-
-
-  <!-- PAGINATION -->
-
-  <div class="pagination">
-
-    <span>
-      Total: {{ totalItems }}
-    </span>
-
-    <button
-      (click)="previousPage()"
-      [disabled]="currentPage === 1">
-
-      Previous
-
-    </button>
-
-    <span>
-      Page {{ currentPage }} of {{ totalPages }}
-    </span>
-
-    <button
-      (click)="nextPage()"
-      [disabled]="currentPage >= totalPages">
-
-      Next
-
-    </button>
-
-  </div>
-
-
-  <!-- POPUP -->
-
-  <div
-    class="modal-background"
-    *ngIf="showForm">
-
-    <div class="modal">
-
-
-      <div class="modal-header">
-
-        <h2>
-          {{ isEdit ? 'Edit Subject' : 'Add Subject' }}
-        </h2>
-
-        <button
-          class="close-btn"
-          (click)="closeForm()">
-
-          ×
-
+    <div class="pagination">
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <div class="pagination-controls">
+        <button class="btn btn-secondary btn-sm" [disabled]="currentPage <= 1" (click)="previousPage()">
+          Previous
         </button>
-
-      </div>
-
-
-      <!-- NAME -->
-
-      <div class="form-group">
-
-        <label>Subject Name</label>
-
-        <input
-          type="text"
-          [(ngModel)]="subjectName"
-          placeholder="Enter subject name"
-        >
-
-      </div>
-
-
-      <!-- CODE -->
-
-      <div class="form-group">
-
-        <label>Subject Code</label>
-
-        <input
-          type="text"
-          [(ngModel)]="subjectCode"
-          placeholder="Enter subject code"
-        >
-
-      </div>
-
-
-      <!-- DEPARTMENTS -->
-
-      <div class="form-group">
-
-        <label>Departments</label>
-
-        <div class="department-list">
-
-          <label
-            class="checkbox"
-            *ngFor="let department of departments">
-
-            <input
-              type="checkbox"
-              [value]="department._id"
-              (change)="
-                $event.target.checked
-                  ? selectedDepartments.push(department._id)
-                  : selectedDepartments.splice(
-                      selectedDepartments.indexOf(department._id),
-                      1
-                    )
-              "
-              [checked]="selectedDepartments.includes(department._id)"
-            >
-
-            {{ department.name }}
-
-          </label>
-
-        </div>
-
-      </div>
-
-
-      <!-- BUTTONS -->
-
-      <div class="modal-buttons">
-
-        <button
-          class="cancel-btn"
-          (click)="closeForm()">
-
-          Cancel
-
+        <button class="btn btn-secondary btn-sm" [disabled]="currentPage >= totalPages" (click)="nextPage()">
+          Next
         </button>
-
-        <button
-          class="save-btn"
-          (click)="saveSubject()">
-
-          {{ isEdit ? 'Update' : 'Save' }}
-
-        </button>
-
       </div>
-
     </div>
-
   </div>
 
+  <!-- Subject Form Modal -->
+  @if (showForm) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">{{ isEdit ? 'Edit Subject' : 'Add New Subject' }}</h2>
+          <button class="modal-close" (click)="closeForm()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Subject Name *</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="e.g. Data Structures & Algorithms"
+              [(ngModel)]="subjectName"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject Code *</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="e.g. CS201"
+              [(ngModel)]="subjectCode"
+            />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label">Semester</label>
+              <input
+                type="number"
+                class="form-control"
+                min="1"
+                max="8"
+                [(ngModel)]="semester"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Credits</label>
+              <input
+                type="number"
+                class="form-control"
+                min="1"
+                max="6"
+                [(ngModel)]="credits"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department Mapping *</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+              @for (d of departments; track d._id) {
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  [ngClass]="isDeptSelected(d._id) ? 'btn-primary' : 'btn-secondary'"
+                  (click)="toggleDepartment(d._id)"
+                >
+                  {{ d.code }} ({{ d.name }})
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+          <button class="btn btn-primary" (click)="saveSubject()">
+            {{ isEdit ? 'Save Changes' : 'Create Subject' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>
