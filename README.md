@@ -1,6 +1,6 @@
 # CampusCore: College Management & Attendance System
 
-A full-stack Role-Based Access Control (RBAC) college management and attendance tracking application built with **Angular 18**, **Node.js (Express 5)**, **MongoDB (Mongoose)**, **Docker**, and **JWT**.
+A full-stack Role-Based Access Control (RBAC) college management and attendance tracking application built with **Angular 18**, **Node.js (Express 5)**, **MongoDB (Mongoose)**, and **JWT**.
 
 ---
 
@@ -43,7 +43,6 @@ CampusCore implements a 4-tier Role-Based Access Control hierarchy:
   - Search inputs are escaped before constructing `$regex` queries (`escapeRegex`).
   - CORS is restricted to origins configured via `CORS_ORIGIN`.
 - **Audit Logging**: Auth events (`USER_REGISTER`, `USER_LOGIN`) and CRUD/attendance mutations record entries in the `AuditLog` collection for admin review.
-- **Containerization**: Backend Node.js container and multi-stage Angular + Nginx frontend container orchestrated via `docker-compose.yml`, with Nginx proxying `/api/` to `backend:5000`.
 
 ---
 
@@ -63,9 +62,7 @@ Run `npm run seed` in `backend/` to populate sample departments, subjects, users
 
 ## Quick Start Guide
 
-### Option A: Local Development
-
-#### 1. Backend Setup
+### 1. Backend Setup
 Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI`, `JWT_SECRET`, `PORT`, and `CORS_ORIGIN`, then run:
 ```bash
 cd backend
@@ -74,22 +71,12 @@ npm run seed     # Populates sample departments, subjects, users, and attendance
 npm run dev      # Starts server (default port 5001)
 ```
 
-#### 2. Frontend Setup
+### 2. Frontend Setup
 ```bash
 cd frontend
 npm install
 npm start        # Serves on http://localhost:4200 and proxies /api via proxy.conf.json
 ```
-
-### Option B: Docker Compose
-
-Set `JWT_SECRET` in your environment (or a root `.env` file) and start the containers:
-```bash
-JWT_SECRET=your_strong_secret docker compose up --build
-```
-- Frontend UI: `http://localhost:80` (or `http://localhost:4200`)
-- Backend REST API: `http://localhost:5000`
-- MongoDB: `localhost:27017`
 
 ---
 
@@ -109,7 +96,6 @@ CampusCore/
 │   │   ├── server.js        # Startup env validation & server listener
 │   │   └── seed.js          # Database seeder
 │   ├── .env.example
-│   ├── Dockerfile
 │   └── package.json
 ├── frontend/
 │   ├── src/
@@ -119,13 +105,10 @@ CampusCore/
 │   │   │   ├── shared/      # Main shell layout, sidebar, navbar
 │   │   │   └── app.routes.ts
 │   │   └── styles.scss
-│   ├── Dockerfile
-│   ├── nginx.conf
 │   ├── proxy.conf.json
 │   └── package.json
 ├── postman/
 │   └── CampusCore_API_Collection.postman_collection.json
-├── docker-compose.yml
 └── README.md
 ```
 
@@ -133,4 +116,4 @@ CampusCore/
 
 ## Postman API Testing
 
-Import `postman/CampusCore_API_Collection.postman_collection.json` into Postman. Update the `baseUrl` collection variable to match your running backend (for example `http://localhost:5001/api` locally or `http://localhost:5000/api` in Docker) and run **Login - Admin** to populate `authToken`.
+Import `postman/CampusCore_API_Collection.postman_collection.json` into Postman. Update the `baseUrl` collection variable to match your running backend (for example `http://localhost:5001/api`) and run **Login - Admin** to populate `authToken`.
