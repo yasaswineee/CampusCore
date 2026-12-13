@@ -25,17 +25,22 @@ const allowedOrigins = (
   .filter(Boolean);
 
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      const corsError = new Error(`CORS policy: Origin ${origin} is not allowed`);
-      corsError.statusCode = 403;
-      return callback(corsError);
-    },
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+  cors((req, callback) => {
+    const origin = req.header("Origin");
+    const host = req.get("host");
+    const sameOrigin = host ? `${req.protocol}://${host}` : null;
+
+    if (!origin || origin === sameOrigin || allowedOrigins.includes(origin)) {
+      return callback(null, {
+        origin: true,
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+      });
+    }
+
+    const corsError = new Error(`CORS policy: Origin ${origin} is not allowed`);
+    corsError.statusCode = 403;
+    return callback(corsError);
   })
 );
 app.use(express.json());
