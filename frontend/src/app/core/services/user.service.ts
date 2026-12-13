@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class UserService {
-  private apiUrl = 'http://localhost:5000/api/users';
+  private apiUrl = '/api/users';
 
   constructor(private http: HttpClient) {}
 
@@ -43,14 +43,14 @@ export class UserService {
   }
 
   getMyFacultySubjects(): Observable<any> {
-    return this.http.get<any>('http://localhost:5000/api/faculty/me/subjects');
+    return this.http.get<any>('/api/faculty/me/subjects');
   }
 
   getMyStudentSubjects(): Observable<any> {
-    return this.http.get<any>('http://localhost:5000/api/student/me/subjects');
+    return this.http.get<any>('/api/student/me/subjects');
   }
 
   getAuditLogs(params: any = {}): Observable<any> {
-    return this.http.get<any>('http://localhost:5000/api/audit-logs', { params });
+    return this.http.get<any>('/api/audit-logs', { params });
   }
 }

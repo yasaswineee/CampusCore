@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class AttendanceService {
-  private apiUrl = 'http://localhost:5000/api/attendance';
+  private apiUrl = '/api/attendance';
 
   constructor(private http: HttpClient) {}
 
