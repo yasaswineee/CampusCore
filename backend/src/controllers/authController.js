@@ -99,8 +99,9 @@ const login = async (req, res, next) => {
       { expiresIn: "8h" }
     );
 
+    req.user = { id: user._id, name: user.name, role: user.role };
     await logAudit({
-      req: { ...req, user: { id: user._id, name: user.name, role: user.role } },
+      req,
       action: "USER_LOGIN",
       resource: "Auth",
       details: { email: user.email, role: user.role },
