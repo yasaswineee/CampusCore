@@ -24,6 +24,8 @@ export class FacultyAttendanceMarkComponent implements OnInit {
 
   submitting = false;
   loadingStudents = false;
+  loadingAttendance = false;
+  private attendanceRequestId = 0;
 
   constructor(
     private authService: AuthService,
@@ -60,14 +62,58 @@ export class FacultyAttendanceMarkComponent implements OnInit {
     this.userService.getDepartmentStudents(deptId).subscribe({
       next: (res) => {
         this.students = res.students || [];
-        this.markAll('present');
         this.loadingStudents = false;
+        this.loadExistingAttendance();
       },
       error: (err) => {
         console.error(err);
         this.loadingStudents = false;
       },
     });
+  }
+
+  onSessionChange(): void {
+    this.loadExistingAttendance();
+  }
+
+  loadExistingAttendance(): void {
+    this.markAll('present');
+    this.remarksMap = {};
+
+    if (!this.selectedSubjectId || !this.selectedDate || this.students.length === 0) {
+      return;
+    }
+
+    const requestId = ++this.attendanceRequestId;
+    this.loadingAttendance = true;
+
+    this.attendanceService
+      .getFacultyAttendance({
+        subject: this.selectedSubjectId,
+        date: this.selectedDate,
+        limit: 1000,
+      })
+      .subscribe({
+        next: (res) => {
+          if (requestId !== this.attendanceRequestId) return;
+          const records = res.attendance || [];
+          records.forEach((rec: any) => {
+            const studentId = rec.student?._id || rec.student;
+            if (studentId && this.attendanceMap[studentId] !== undefined) {
+              this.attendanceMap[studentId] = rec.status === 'absent' ? 'absent' : 'present';
+              if (rec.remarks) {
+                this.remarksMap[studentId] = rec.remarks;
+              }
+            }
+          });
+          this.loadingAttendance = false;
+        },
+        error: (err) => {
+          if (requestId !== this.attendanceRequestId) return;
+          console.error(err);
+          this.loadingAttendance = false;
+        },
+      });
   }
 
   markAll(status: 'present' | 'absent'): void {
