@@ -16,7 +16,7 @@ import Swal from 'sweetalert2';
 export class FacultyAttendanceMarkComponent implements OnInit {
   subjects: any[] = [];
   selectedSubjectId = '';
-  selectedDate: string = new Date().toISOString().split('T')[0];
+  selectedDate: string = this.getLocalDateString();
 
   students: any[] = [];
   attendanceMap: { [studentId: string]: 'present' | 'absent' } = {};
@@ -30,6 +30,13 @@ export class FacultyAttendanceMarkComponent implements OnInit {
     private userService: UserService,
     private attendanceService: AttendanceService
   ) {}
+
+  private getLocalDateString(date: Date = new Date()): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 
   ngOnInit(): void {
     this.userService.getMyFacultySubjects().subscribe({
