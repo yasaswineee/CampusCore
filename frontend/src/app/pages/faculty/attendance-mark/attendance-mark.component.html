@@ -11,13 +11,23 @@
       <button class="btn btn-secondary btn-sm" (click)="markAll('absent')">
         Mark All Absent
       </button>
-      <button class="btn btn-primary" [disabled]="submitting || students.length === 0" (click)="submitAttendance()">
-        {{ submitting ? 'Saving...' : 'Submit Session Attendance' }}
+      <button
+        class="btn btn-primary"
+        [disabled]="submitting || loadingStudents || loadingAttendance || !!attendanceLoadError || students.length === 0"
+        (click)="submitAttendance()"
+      >
+        {{ submitting ? 'Saving...' : loadingAttendance ? 'Loading...' : 'Submit Session Attendance' }}
       </button>
     </div>
   </div>
 
   <!-- Session Selector Card -->
+  @if (attendanceLoadError) {
+    <div class="alert alert-danger">
+      {{ attendanceLoadError }}
+    </div>
+  }
+
   <div class="table-card" style="padding: 20px; margin-bottom: 20px;">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end;">
       <div>
