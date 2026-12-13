@@ -95,12 +95,13 @@ const login = async (req, res, next) => {
 
     const token = jwt.sign(
       { id: user._id, role: user.role },
-      process.env.JWT_SECRET || "campuscore_jwt_secret_key_2026",
+      process.env.JWT_SECRET,
       { expiresIn: "8h" }
     );
 
+    req.user = { id: user._id, name: user.name, role: user.role };
     await logAudit({
-      req: { ...req, user: { id: user._id, name: user.name, role: user.role } },
+      req,
       action: "USER_LOGIN",
       resource: "Auth",
       details: { email: user.email, role: user.role },

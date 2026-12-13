@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class DepartmentService {
-  private apiUrl = 'http://localhost:5000/api/departments';
+  private apiUrl = '/api/departments';
 
   constructor(private http: HttpClient) {}
 

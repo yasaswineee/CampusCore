@@ -35,6 +35,7 @@
           <th>Subject Name</th>
           <th>Semester</th>
           <th>Credits</th>
+          <th>Faculty</th>
           <th>Departments Assigned</th>
           <th style="text-align: right;">Actions</th>
         </tr>
@@ -46,6 +47,7 @@
             <td><strong>{{ sub.name }}</strong></td>
             <td>Semester {{ sub.semester || 1 }}</td>
             <td>{{ sub.credits || 3 }} Credits</td>
+            <td>{{ sub.faculty?.name || 'Unassigned' }}</td>
             <td>
               @for (d of sub.departments; track d._id || d) {
                 <span class="badge badge-neutral" style="margin-right: 4px;">{{ d.code || d.name || 'Dept' }}</span>
@@ -66,7 +68,7 @@
         }
         @if (subjects.length === 0) {
           <tr>
-            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 32px;">
+            <td colspan="7" style="text-align: center; color: #94a3b8; padding: 32px;">
               No subjects found.
             </td>
           </tr>
@@ -135,6 +137,15 @@
                 [(ngModel)]="credits"
               />
             </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assigned Faculty</label>
+            <select class="form-control" [(ngModel)]="selectedFaculty">
+              <option value="">Unassigned</option>
+              @for (f of facultyList; track f._id) {
+                <option [value]="f._id">{{ f.name }} ({{ f.department?.code || f.email }})</option>
+              }
+            </select>
           </div>
           <div class="form-group">
             <label class="form-label">Department Mapping *</label>

@@ -34,10 +34,15 @@
 
     <div class="stat-card">
       <div class="stat-label">Overall Attendance</div>
-      <div class="stat-value" [ngClass]="{'text-warning': (attendanceStats.percentage || 0) < 75}">
-        {{ attendanceStats.percentage || 0 }}%
-      </div>
-      <div class="stat-subtext">Benchmark: 75%</div>
+      @if ((attendanceStats.totalRecords || 0) === 0) {
+        <div class="stat-value" style="font-size: 1.25rem; color: #64748b;">No classes</div>
+        <div class="stat-subtext">No sessions recorded</div>
+      } @else {
+        <div class="stat-value" [ngClass]="{'text-warning': (attendanceStats.percentage || 0) < 75}">
+          {{ attendanceStats.percentage || 0 }}%
+        </div>
+        <div class="stat-subtext">Benchmark: 75%</div>
+      }
     </div>
 
     <div class="stat-card" style="border-left: 4px solid #d97706;">
@@ -47,7 +52,7 @@
     </div>
   </div>
 
-  <!-- Low Attendance Anomaly Alert Section (Resume feature) -->
+  <!-- Low Attendance Alert Section -->
   @if (lowAttendanceStudents.length > 0) {
     <div class="alert alert-warning">
       <strong>Attention HOD:</strong> {{ lowAttendanceStudents.length }} student(s) in {{ department.code }} currently have attendance below the mandated 75% threshold.

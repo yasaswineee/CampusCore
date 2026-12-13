@@ -13,9 +13,23 @@ const { notFound, errorHandler } = require("./middlewares/errorMiddleware");
 const app = express();
 
 // Middlewares
+const allowedOrigins = (
+  process.env.CORS_ORIGIN || "http://localhost:4200,http://localhost"
+)
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: "*",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      const corsError = new Error(`CORS policy: Origin ${origin} is not allowed`);
+      corsError.statusCode = 403;
+      return callback(corsError);
+    },
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })

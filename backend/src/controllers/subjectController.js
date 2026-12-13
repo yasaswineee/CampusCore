@@ -1,6 +1,7 @@
 const Subject = require("../models/Subject");
 const Department = require("../models/Department");
 const { logAudit } = require("../utils/auditLogger");
+const { escapeRegex } = require("../utils/regexHelper");
 
 const createSubject = async (req, res, next) => {
   try {
@@ -67,9 +68,10 @@ const getSubjects = async (req, res, next) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { code: { $regex: search, $options: "i" } },
+        { name: { $regex: safeSearch, $options: "i" } },
+        { code: { $regex: safeSearch, $options: "i" } },
       ];
     }
 
@@ -130,6 +132,42 @@ const updateSubject = async (req, res, next) => {
         success: false,
         message: "Subject not found",
       });
+    }
+
+    if (req.user.role === "hod") {
+      const hodDepartment =
+        req.user.department || (await Department.findOne({ hod: req.user.id }))?._id;
+
+      if (!hodDepartment) {
+        return res.status(403).json({
+          success: false,
+          message: "HOD is not assigned to any department",
+        });
+      }
+
+      const belongsToHodDept = subject.departments.some(
+        (d) => d.toString() === hodDepartment.toString()
+      );
+      if (!belongsToHodDept) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only update subjects belonging to your department",
+        });
+      }
+
+      if (departments !== undefined) {
+        const isValidUpdate =
+          Array.isArray(departments) &&
+          departments.length > 0 &&
+          departments.every((d) => d.toString() === hodDepartment.toString());
+
+        if (!isValidUpdate) {
+          return res.status(403).json({
+            success: false,
+            message: "HOD cannot move or assign subjects to other departments",
+          });
+        }
+      }
     }
 
     if (name) subject.name = name;

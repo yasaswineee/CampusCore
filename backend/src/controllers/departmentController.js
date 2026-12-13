@@ -1,6 +1,8 @@
 const Department = require("../models/Department");
 const User = require("../models/User");
+const Subject = require("../models/Subject");
 const { logAudit } = require("../utils/auditLogger");
+const { escapeRegex } = require("../utils/regexHelper");
 
 const createDepartment = async (req, res, next) => {
   try {
@@ -57,11 +59,12 @@ const getDepartments = async (req, res, next) => {
 
     const skip = (page - 1) * limit;
 
-    const filter = search
+    const safeSearch = search ? escapeRegex(search) : "";
+    const filter = safeSearch
       ? {
           $or: [
-            { name: { $regex: search, $options: "i" } },
-            { code: { $regex: search, $options: "i" } },
+            { name: { $regex: safeSearch, $options: "i" } },
+            { code: { $regex: safeSearch, $options: "i" } },
           ],
         }
       : {};
@@ -157,13 +160,27 @@ const updateDepartment = async (req, res, next) => {
 
 const deleteDepartment = async (req, res, next) => {
   try {
-    const department = await Department.findByIdAndDelete(req.params.id);
+    const department = await Department.findById(req.params.id);
     if (!department) {
       return res.status(404).json({
         success: false,
         message: "Department not found",
       });
     }
+
+    const [userCount, subjectCount] = await Promise.all([
+      User.countDocuments({ department: department._id }),
+      Subject.countDocuments({ departments: department._id }),
+    ]);
+
+    if (userCount > 0 || subjectCount > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `Cannot delete department: still referenced by ${userCount} user(s) and ${subjectCount} subject(s)`,
+      });
+    }
+
+    await department.deleteOne();
 
     await logAudit({
       req,

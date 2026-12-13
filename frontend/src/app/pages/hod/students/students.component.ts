@@ -16,7 +16,7 @@ export class HodStudentsComponent implements OnInit {
   constructor(private attendanceService: AttendanceService) {}
 
   ngOnInit(): void {
-    this.attendanceService.getHodLowAttendance(100).subscribe({
+    this.attendanceService.getHodLowAttendance(75, true).subscribe({
       next: (res) => {
         this.studentsList = res.students || [];
         this.loading = false;

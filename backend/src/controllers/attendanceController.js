@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Attendance = require("../models/Attendance");
 const User = require("../models/User");
 const Subject = require("../models/Subject");
@@ -37,6 +38,26 @@ const markAttendance = async (req, res, next) => {
       return res.status(403).json({
         success: false,
         message: "Only faculty can mark attendance",
+      });
+    }
+
+    if (!subjectData.faculty || subjectData.faculty.toString() !== req.user.id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only mark attendance for subjects assigned to you",
+      });
+    }
+
+    const studentInSubjectDept =
+      studentUser.department &&
+      subjectData.departments.some(
+        (deptId) => deptId.toString() === studentUser.department.toString()
+      );
+
+    if (!studentInSubjectDept) {
+      return res.status(403).json({
+        success: false,
+        message: "Student does not belong to this subject's departments",
       });
     }
 
@@ -94,30 +115,71 @@ const markBatchAttendance = async (req, res, next) => {
       });
     }
 
+    if (!subjectData.faculty || subjectData.faculty.toString() !== req.user.id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only mark attendance for subjects assigned to you",
+      });
+    }
+
+    const requestedStudentIds = records.map((rec) => rec.student);
+    const studentUsers = await User.find({
+      _id: { $in: requestedStudentIds },
+      role: "student",
+    }).select("_id department");
+
+    const studentMap = new Map(studentUsers.map((s) => [s._id.toString(), s]));
+    const allowedDepts = new Set(subjectData.departments.map((d) => d.toString()));
+
     const attendanceDate = new Date(date);
     attendanceDate.setHours(0, 0, 0, 0);
 
-    const operations = records.map((rec) => ({
-      updateOne: {
-        filter: {
-          student: rec.student,
-          subject,
-          date: attendanceDate,
-        },
-        update: {
-          $set: {
-            student: rec.student,
-            subject,
-            faculty: req.user.id,
-            date: attendanceDate,
-            status: rec.status || "present",
-            remarks: rec.remarks || "",
-          },
-        },
-        upsert: true,
-      },
-    }));
+    const docsToValidate = [];
+    const operations = [];
 
+    for (const rec of records) {
+      const studentUser = rec.student ? studentMap.get(rec.student.toString()) : null;
+      if (!studentUser) {
+        return res.status(404).json({
+          success: false,
+          message: "One or more students were not found or do not have student role",
+        });
+      }
+
+      if (!studentUser.department || !allowedDepts.has(studentUser.department.toString())) {
+        return res.status(403).json({
+          success: false,
+          message: "All students must belong to this subject's departments",
+        });
+      }
+
+      const docData = {
+        student: studentUser._id,
+        subject,
+        faculty: req.user.id,
+        department: studentUser.department,
+        date: attendanceDate,
+        status: rec.status ?? "present",
+        remarks: rec.remarks || "",
+      };
+
+      docsToValidate.push(new Attendance(docData).validate());
+      operations.push({
+        updateOne: {
+          filter: {
+            student: studentUser._id,
+            subject,
+            date: attendanceDate,
+          },
+          update: {
+            $set: docData,
+          },
+          upsert: true,
+        },
+      });
+    }
+
+    await Promise.all(docsToValidate);
     const result = await Attendance.bulkWrite(operations);
 
     await logAudit({
@@ -261,7 +323,22 @@ const getHodAttendance = async (req, res, next) => {
     };
 
     if (subject) filter.subject = subject;
-    if (student) filter.student = student;
+    if (student) {
+      if (!mongoose.Types.ObjectId.isValid(student)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid student ID",
+        });
+      }
+      const belongsToDept = studentIds.some((id) => id.toString() === student.toString());
+      if (!belongsToDept) {
+        return res.status(403).json({
+          success: false,
+          message: "Student does not belong to your department",
+        });
+      }
+      filter.student = student;
+    }
     if (status) filter.status = status;
     if (date) {
       const d = new Date(date);
@@ -534,6 +611,7 @@ const getHodAttendanceSummary = async (req, res, next) => {
 const getHodLowAttendanceStudents = async (req, res, next) => {
   try {
     const minimum = Number(req.query.minimum) || 75;
+    const includeAll = req.query.all === "true";
 
     const hod = await User.findById(req.user.id).populate("department", "name code");
 
@@ -590,10 +668,12 @@ const getHodLowAttendanceStudents = async (req, res, next) => {
         ...item,
         percentage:
           item.totalClasses === 0
-            ? 0
+            ? null
             : Number(((item.present / item.totalClasses) * 100).toFixed(2)),
       }))
-      .filter((item) => item.percentage < minimum);
+      .filter((item) =>
+        includeAll ? true : item.totalClasses > 0 && item.percentage < minimum
+      );
 
     res.status(200).json({
       success: true,

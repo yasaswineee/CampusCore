@@ -22,7 +22,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end;">
       <div>
         <label class="form-label">Teaching Course / Subject *</label>
-        <select class="form-control" [(ngModel)]="selectedSubjectId">
+        <select class="form-control" [(ngModel)]="selectedSubjectId" (ngModelChange)="onSessionChange()">
           @for (s of subjects; track s._id) {
             <option [value]="s._id">{{ s.code }} — {{ s.name }}</option>
           }
@@ -31,7 +31,7 @@
 
       <div>
         <label class="form-label">Lecture Session Date *</label>
-        <input type="date" class="form-control" [(ngModel)]="selectedDate" />
+        <input type="date" class="form-control" [(ngModel)]="selectedDate" (ngModelChange)="onSessionChange()" />
       </div>
 
       <div style="display: flex; gap: 16px;">

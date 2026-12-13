@@ -1,6 +1,5 @@
 require("dotenv").config();
 const mongoose = require("mongoose");
-const bcrypt = require("bcrypt");
 const connectDB = require("./config/db");
 const User = require("./models/User");
 const Department = require("./models/Department");
@@ -21,11 +20,11 @@ const seedDatabase = async () => {
     await AuditLog.deleteMany({});
     console.log("Cleared existing data.");
 
-    // Default password hash
-    const adminPass = await bcrypt.hash("Admin@123", 10);
-    const hodPass = await bcrypt.hash("Hod@123", 10);
-    const facultyPass = await bcrypt.hash("Faculty@123", 10);
-    const studentPass = await bcrypt.hash("Student@123", 10);
+    // Plaintext passwords (User model pre-save hook hashes them automatically)
+    const adminPass = "Admin@123";
+    const hodPass = "Hod@123";
+    const facultyPass = "Faculty@123";
+    const studentPass = "Student@123";
 
     // 1. Create Admin
     const admin = await User.create({
@@ -224,7 +223,7 @@ const seedDatabase = async () => {
 
       attendanceRecords.push({
         student: studentAlice._id,
-        faculty: facPatel._id,
+        faculty: subDBMS.faculty,
         subject: subDBMS._id,
         department: deptCSE._id,
         date: attDate,
@@ -243,7 +242,7 @@ const seedDatabase = async () => {
 
       attendanceRecords.push({
         student: studentBob._id,
-        faculty: facPatel._id,
+        faculty: subDBMS.faculty,
         subject: subDBMS._id,
         department: deptCSE._id,
         date: attDate,
@@ -305,7 +304,7 @@ const seedDatabase = async () => {
 
     console.log("Seeding completed successfully!");
     console.log("==========================================");
-    console.log("DEMO ACCOUNTS FOR INTERVIEW:");
+    console.log("Seeded development accounts:");
     console.log("Admin:    admin@campuscore.edu    / Admin@123");
     console.log("HOD CSE:  hod.cse@campuscore.edu  / Hod@123");
     console.log("Faculty:  prof.sharma@campuscore.edu / Faculty@123");
