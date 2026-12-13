@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SubjectService } from '../../../core/services/subject.service';
 import { DepartmentService } from '../../../core/services/department.service';
+import { UserService } from '../../../core/services/user.service';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 
@@ -16,6 +17,7 @@ import * as XLSX from 'xlsx';
 export class SubjectsComponent implements OnInit {
   subjects: any[] = [];
   departments: any[] = [];
+  facultyList: any[] = [];
 
   search = '';
   currentPage = 1;
@@ -32,15 +34,18 @@ export class SubjectsComponent implements OnInit {
   semester = 1;
   credits = 3;
   selectedDepartments: string[] = [];
+  selectedFaculty = '';
 
   constructor(
     private subjectService: SubjectService,
-    private departmentService: DepartmentService
+    private departmentService: DepartmentService,
+    private userService: UserService
   ) {}
 
   ngOnInit(): void {
     this.loadSubjects();
     this.loadDepartments();
+    this.loadFaculty();
   }
 
   loadSubjects(): void {
@@ -77,6 +82,17 @@ export class SubjectsComponent implements OnInit {
     });
   }
 
+  loadFaculty(): void {
+    this.userService.getUsers({ role: 'faculty', limit: 100 }).subscribe({
+      next: (response) => {
+        this.facultyList = response.users || [];
+      },
+      error: (error) => {
+        console.error(error);
+      },
+    });
+  }
+
   searchSubjects(): void {
     this.currentPage = 1;
     this.loadSubjects();
@@ -90,6 +106,7 @@ export class SubjectsComponent implements OnInit {
     this.semester = 1;
     this.credits = 3;
     this.selectedDepartments = [];
+    this.selectedFaculty = '';
     this.showForm = true;
   }
 
@@ -103,6 +120,7 @@ export class SubjectsComponent implements OnInit {
     this.selectedDepartments = subject.departments
       ? subject.departments.map((d: any) => d._id || d)
       : [];
+    this.selectedFaculty = subject.faculty?._id || subject.faculty || '';
     this.showForm = true;
   }
 
@@ -148,6 +166,7 @@ export class SubjectsComponent implements OnInit {
       semester: this.semester,
       credits: this.credits,
       departments: this.selectedDepartments,
+      faculty: this.selectedFaculty || null,
     };
 
     if (this.isEdit) {

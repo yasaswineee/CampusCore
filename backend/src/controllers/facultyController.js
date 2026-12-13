@@ -17,14 +17,8 @@ const getMySubjects = async (req, res) => {
             });
         }
 
-        if (!faculty.department) {
-            return res.status(400).json({
-                message: "Faculty is not assigned to any department"
-            });
-        }
-
         const subjects = await Subject.find({
-            departments: faculty.department
+            faculty: faculty._id
         }).populate("departments");
 
         res.status(200).json({

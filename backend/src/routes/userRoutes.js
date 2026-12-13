@@ -29,7 +29,7 @@ router.get(
 router.get(
   "/department/:departmentId/faculty",
   protect,
-  authorize("admin", "hod"),
+  authorize("admin", "hod", "faculty"),
   getDepartmentFaculty
 );
 

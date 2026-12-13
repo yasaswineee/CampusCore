@@ -223,7 +223,7 @@ const seedDatabase = async () => {
 
       attendanceRecords.push({
         student: studentAlice._id,
-        faculty: facPatel._id,
+        faculty: subDBMS.faculty,
         subject: subDBMS._id,
         department: deptCSE._id,
         date: attDate,
@@ -242,7 +242,7 @@ const seedDatabase = async () => {
 
       attendanceRecords.push({
         student: studentBob._id,
-        faculty: facPatel._id,
+        faculty: subDBMS.faculty,
         subject: subDBMS._id,
         department: deptCSE._id,
         date: attDate,

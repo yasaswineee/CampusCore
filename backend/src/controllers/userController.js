@@ -289,6 +289,15 @@ const getDepartmentStudents = async (req, res, next) => {
       });
     }
 
+    if (req.user.role !== "admin") {
+      if (!req.user.department || req.user.department.toString() !== departmentId.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only list students for your own department",
+        });
+      }
+    }
+
     const students = await User.find({
       role: "student",
       department: departmentId,
@@ -307,7 +316,7 @@ const getDepartmentStudents = async (req, res, next) => {
   }
 };
 
-// Get faculty of department (For HOD)
+// Get faculty of department (For HOD & Faculty)
 const getDepartmentFaculty = async (req, res, next) => {
   try {
     const departmentId = req.params.departmentId || req.user.department;
@@ -316,6 +325,15 @@ const getDepartmentFaculty = async (req, res, next) => {
         success: false,
         message: "Department ID is required",
       });
+    }
+
+    if (req.user.role !== "admin") {
+      if (!req.user.department || req.user.department.toString() !== departmentId.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only list faculty for your own department",
+        });
+      }
     }
 
     const faculty = await User.find({

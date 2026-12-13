@@ -132,6 +132,42 @@ const updateSubject = async (req, res, next) => {
       });
     }
 
+    if (req.user.role === "hod") {
+      const hodDepartment =
+        req.user.department || (await Department.findOne({ hod: req.user.id }))?._id;
+
+      if (!hodDepartment) {
+        return res.status(403).json({
+          success: false,
+          message: "HOD is not assigned to any department",
+        });
+      }
+
+      const belongsToHodDept = subject.departments.some(
+        (d) => d.toString() === hodDepartment.toString()
+      );
+      if (!belongsToHodDept) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only update subjects belonging to your department",
+        });
+      }
+
+      if (departments !== undefined) {
+        const isValidUpdate =
+          Array.isArray(departments) &&
+          departments.length > 0 &&
+          departments.every((d) => d.toString() === hodDepartment.toString());
+
+        if (!isValidUpdate) {
+          return res.status(403).json({
+            success: false,
+            message: "HOD cannot move or assign subjects to other departments",
+          });
+        }
+      }
+    }
+
     if (name) subject.name = name;
     if (code) subject.code = code.toUpperCase();
     if (semester !== undefined) subject.semester = semester;

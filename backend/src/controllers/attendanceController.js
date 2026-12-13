@@ -41,6 +41,26 @@ const markAttendance = async (req, res, next) => {
       });
     }
 
+    if (!subjectData.faculty || subjectData.faculty.toString() !== req.user.id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only mark attendance for subjects assigned to you",
+      });
+    }
+
+    const studentInSubjectDept =
+      studentUser.department &&
+      subjectData.departments.some(
+        (deptId) => deptId.toString() === studentUser.department.toString()
+      );
+
+    if (!studentInSubjectDept) {
+      return res.status(403).json({
+        success: false,
+        message: "Student does not belong to this subject's departments",
+      });
+    }
+
     const attendanceDate = new Date(date);
     attendanceDate.setHours(0, 0, 0, 0);
 
@@ -95,30 +115,71 @@ const markBatchAttendance = async (req, res, next) => {
       });
     }
 
+    if (!subjectData.faculty || subjectData.faculty.toString() !== req.user.id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only mark attendance for subjects assigned to you",
+      });
+    }
+
+    const requestedStudentIds = records.map((rec) => rec.student);
+    const studentUsers = await User.find({
+      _id: { $in: requestedStudentIds },
+      role: "student",
+    }).select("_id department");
+
+    const studentMap = new Map(studentUsers.map((s) => [s._id.toString(), s]));
+    const allowedDepts = new Set(subjectData.departments.map((d) => d.toString()));
+
     const attendanceDate = new Date(date);
     attendanceDate.setHours(0, 0, 0, 0);
 
-    const operations = records.map((rec) => ({
-      updateOne: {
-        filter: {
-          student: rec.student,
-          subject,
-          date: attendanceDate,
-        },
-        update: {
-          $set: {
-            student: rec.student,
-            subject,
-            faculty: req.user.id,
-            date: attendanceDate,
-            status: rec.status || "present",
-            remarks: rec.remarks || "",
-          },
-        },
-        upsert: true,
-      },
-    }));
+    const docsToValidate = [];
+    const operations = [];
 
+    for (const rec of records) {
+      const studentUser = rec.student ? studentMap.get(rec.student.toString()) : null;
+      if (!studentUser) {
+        return res.status(404).json({
+          success: false,
+          message: "One or more students were not found or do not have student role",
+        });
+      }
+
+      if (!studentUser.department || !allowedDepts.has(studentUser.department.toString())) {
+        return res.status(403).json({
+          success: false,
+          message: "All students must belong to this subject's departments",
+        });
+      }
+
+      const docData = {
+        student: studentUser._id,
+        subject,
+        faculty: req.user.id,
+        department: studentUser.department,
+        date: attendanceDate,
+        status: rec.status ?? "present",
+        remarks: rec.remarks || "",
+      };
+
+      docsToValidate.push(new Attendance(docData).validate());
+      operations.push({
+        updateOne: {
+          filter: {
+            student: studentUser._id,
+            subject,
+            date: attendanceDate,
+          },
+          update: {
+            $set: docData,
+          },
+          upsert: true,
+        },
+      });
+    }
+
+    await Promise.all(docsToValidate);
     const result = await Attendance.bulkWrite(operations);
 
     await logAudit({
