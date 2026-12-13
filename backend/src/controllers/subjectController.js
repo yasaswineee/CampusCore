@@ -1,7 +1,39 @@
+const mongoose = require("mongoose");
 const Subject = require("../models/Subject");
 const Department = require("../models/Department");
+const User = require("../models/User");
 const { logAudit } = require("../utils/auditLogger");
 const { escapeRegex } = require("../utils/regexHelper");
+
+const validateSubjectFaculty = async (facultyId, actorRole, hodDepartmentId) => {
+  if (!facultyId) return null;
+
+  if (!mongoose.Types.ObjectId.isValid(facultyId)) {
+    return { status: 400, message: "Invalid faculty user ID" };
+  }
+
+  const facultyUser = await User.findById(facultyId).select("role isActive department");
+  if (!facultyUser || !facultyUser.isActive || facultyUser.role !== "faculty") {
+    return {
+      status: 400,
+      message: "Assigned faculty must be an active user with role 'faculty'",
+    };
+  }
+
+  if (actorRole === "hod") {
+    if (
+      !facultyUser.department ||
+      facultyUser.department.toString() !== hodDepartmentId.toString()
+    ) {
+      return {
+        status: 403,
+        message: "HOD can only assign faculty from their own department",
+      };
+    }
+  }
+
+  return null;
+};
 
 const createSubject = async (req, res, next) => {
   try {
@@ -19,6 +51,14 @@ const createSubject = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: "Subject code already exists",
+      });
+    }
+
+    const facultyError = await validateSubjectFaculty(faculty, req.user?.role, null);
+    if (facultyError) {
+      return res.status(facultyError.status).json({
+        success: false,
+        message: facultyError.message,
       });
     }
 
@@ -134,8 +174,9 @@ const updateSubject = async (req, res, next) => {
       });
     }
 
+    let hodDepartment = null;
     if (req.user.role === "hod") {
-      const hodDepartment =
+      hodDepartment =
         req.user.department || (await Department.findOne({ hod: req.user.id }))?._id;
 
       if (!hodDepartment) {
@@ -167,6 +208,20 @@ const updateSubject = async (req, res, next) => {
             message: "HOD cannot move or assign subjects to other departments",
           });
         }
+      }
+    }
+
+    if (faculty !== undefined && faculty !== null && faculty !== "") {
+      const facultyError = await validateSubjectFaculty(
+        faculty,
+        req.user.role,
+        hodDepartment
+      );
+      if (facultyError) {
+        return res.status(facultyError.status).json({
+          success: false,
+          message: facultyError.message,
+        });
       }
     }
 

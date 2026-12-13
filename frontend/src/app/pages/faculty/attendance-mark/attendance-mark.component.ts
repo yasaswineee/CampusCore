@@ -25,6 +25,7 @@ export class FacultyAttendanceMarkComponent implements OnInit {
   submitting = false;
   loadingStudents = false;
   loadingAttendance = false;
+  attendanceLoadError = '';
   private attendanceRequestId = 0;
 
   constructor(
@@ -79,8 +80,10 @@ export class FacultyAttendanceMarkComponent implements OnInit {
   loadExistingAttendance(): void {
     this.markAll('present');
     this.remarksMap = {};
+    this.attendanceLoadError = '';
 
     if (!this.selectedSubjectId || !this.selectedDate || this.students.length === 0) {
+      this.loadingAttendance = false;
       return;
     }
 
@@ -111,6 +114,9 @@ export class FacultyAttendanceMarkComponent implements OnInit {
         error: (err) => {
           if (requestId !== this.attendanceRequestId) return;
           console.error(err);
+          this.attendanceLoadError =
+            err.error?.message ||
+            'Unable to load saved attendance for this session. Submit is disabled to prevent overwriting.';
           this.loadingAttendance = false;
         },
       });
@@ -136,6 +142,10 @@ export class FacultyAttendanceMarkComponent implements OnInit {
   }
 
   submitAttendance(): void {
+    if (this.loadingAttendance || this.attendanceLoadError) {
+      return;
+    }
+
     if (!this.selectedSubjectId || !this.selectedDate) {
       Swal.fire({
         icon: 'warning',
