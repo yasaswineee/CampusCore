@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Attendance = require("../models/Attendance");
 const User = require("../models/User");
 const Subject = require("../models/Subject");
@@ -261,7 +262,22 @@ const getHodAttendance = async (req, res, next) => {
     };
 
     if (subject) filter.subject = subject;
-    if (student) filter.student = student;
+    if (student) {
+      if (!mongoose.Types.ObjectId.isValid(student)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid student ID",
+        });
+      }
+      const belongsToDept = studentIds.some((id) => id.toString() === student.toString());
+      if (!belongsToDept) {
+        return res.status(403).json({
+          success: false,
+          message: "Student does not belong to your department",
+        });
+      }
+      filter.student = student;
+    }
     if (status) filter.status = status;
     if (date) {
       const d = new Date(date);
