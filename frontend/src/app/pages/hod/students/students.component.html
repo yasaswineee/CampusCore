@@ -28,10 +28,16 @@
             <td>{{ item.present }}</td>
             <td>{{ item.totalClasses }}</td>
             <td>
-              <strong>{{ item.percentage }}%</strong>
+              @if (item.totalClasses === 0) {
+                <span style="color: #64748b;">No classes</span>
+              } @else {
+                <strong>{{ item.percentage }}%</strong>
+              }
             </td>
             <td>
-              @if (item.percentage >= 75) {
+              @if (item.totalClasses === 0) {
+                <span class="badge badge-neutral">No classes</span>
+              } @else if (item.percentage >= 75) {
                 <span class="badge badge-present">Eligible (&ge;75%)</span>
               } @else if (item.percentage >= 65) {
                 <span class="badge badge-warning">Shortage Alert (&lt;75%)</span>

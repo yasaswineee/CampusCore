@@ -49,8 +49,9 @@ export class AttendanceService {
     return this.http.get<any>(`${this.apiUrl}/hod/summary`);
   }
 
-  getHodLowAttendance(minimum: number = 75): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/hod/low-attendance?minimum=${minimum}`);
+  getHodLowAttendance(minimum: number = 75, all: boolean = false): Observable<any> {
+    const query = all ? 'all=true' : `minimum=${minimum}`;
+    return this.http.get<any>(`${this.apiUrl}/hod/low-attendance?${query}`);
   }
 
   // Admin operations

@@ -611,6 +611,7 @@ const getHodAttendanceSummary = async (req, res, next) => {
 const getHodLowAttendanceStudents = async (req, res, next) => {
   try {
     const minimum = Number(req.query.minimum) || 75;
+    const includeAll = req.query.all === "true";
 
     const hod = await User.findById(req.user.id).populate("department", "name code");
 
@@ -667,10 +668,12 @@ const getHodLowAttendanceStudents = async (req, res, next) => {
         ...item,
         percentage:
           item.totalClasses === 0
-            ? 0
+            ? null
             : Number(((item.present / item.totalClasses) * 100).toFixed(2)),
       }))
-      .filter((item) => item.percentage < minimum);
+      .filter((item) =>
+        includeAll ? true : item.totalClasses > 0 && item.percentage < minimum
+      );
 
     res.status(200).json({
       success: true,

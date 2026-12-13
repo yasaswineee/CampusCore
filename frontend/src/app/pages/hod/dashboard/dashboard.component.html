@@ -34,10 +34,15 @@
 
     <div class="stat-card">
       <div class="stat-label">Overall Attendance</div>
-      <div class="stat-value" [ngClass]="{'text-warning': (attendanceStats.percentage || 0) < 75}">
-        {{ attendanceStats.percentage || 0 }}%
-      </div>
-      <div class="stat-subtext">Benchmark: 75%</div>
+      @if ((attendanceStats.totalRecords || 0) === 0) {
+        <div class="stat-value" style="font-size: 1.25rem; color: #64748b;">No classes</div>
+        <div class="stat-subtext">No sessions recorded</div>
+      } @else {
+        <div class="stat-value" [ngClass]="{'text-warning': (attendanceStats.percentage || 0) < 75}">
+          {{ attendanceStats.percentage || 0 }}%
+        </div>
+        <div class="stat-subtext">Benchmark: 75%</div>
+      }
     </div>
 
     <div class="stat-card" style="border-left: 4px solid #d97706;">
