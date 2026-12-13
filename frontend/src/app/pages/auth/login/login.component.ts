@@ -22,12 +22,6 @@ export class LoginComponent {
     private router: Router
   ) {}
 
-  fillDemo(email: string, pass: string): void {
-    this.email = email;
-    this.password = pass;
-    this.errorMessage = '';
-  }
-
   login(): void {
     if (!this.email || !this.password) {
       this.errorMessage = 'Please enter both email and password';

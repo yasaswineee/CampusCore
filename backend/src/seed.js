@@ -304,7 +304,7 @@ const seedDatabase = async () => {
 
     console.log("Seeding completed successfully!");
     console.log("==========================================");
-    console.log("DEMO ACCOUNTS FOR INTERVIEW:");
+    console.log("Seeded development accounts:");
     console.log("Admin:    admin@campuscore.edu    / Admin@123");
     console.log("HOD CSE:  hod.cse@campuscore.edu  / Hod@123");
     console.log("Faculty:  prof.sharma@campuscore.edu / Faculty@123");

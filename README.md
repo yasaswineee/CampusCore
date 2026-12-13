@@ -30,7 +30,7 @@ CampusCore implements a strict 4-tier Role-Based Access Control hierarchy:
 
 ---
 
-## 🚀 Key Technical Highlights (Interview Ready)
+## Key Technical Highlights
 
 - **Attendance Analytics & Anomaly Detection**: Real-time aggregation pipelines computing student and departmental attendance percentages, highlighting students breaching the 75% regulatory requirement.
 - **Batch Processing**: Optimized `bulkWrite` operations for class session attendance marking, eliminating repetitive individual API round-trips.
@@ -44,7 +44,7 @@ CampusCore implements a strict 4-tier Role-Based Access Control hierarchy:
 
 ## 🔑 Pre-Configured Demo Credentials
 
-Run `npm run seed` in the `backend/` directory to instantly populate the database with these interview-ready accounts and realistic past attendance data:
+Run `npm run seed` in the `backend/` directory to populate the database with sample accounts and past attendance data:
 
 | Role | Email | Password | Details |
 |---|---|---|---|
