@@ -12,6 +12,10 @@ const { notFound, errorHandler } = require("./middlewares/errorMiddleware");
 
 const app = express();
 
+if (process.env.TRUST_PROXY === "1" || process.env.TRUST_PROXY === "true") {
+  app.set("trust proxy", 1);
+}
+
 // Middlewares
 const allowedOrigins = (
   process.env.CORS_ORIGIN || "http://localhost:4200,http://localhost"
