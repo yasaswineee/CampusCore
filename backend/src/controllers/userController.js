@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const Department = require("../models/Department");
 const { logAudit } = require("../utils/auditLogger");
+const { escapeRegex } = require("../utils/regexHelper");
 
 // Get all users with search, role filter, department filter, and pagination
 const getUsers = async (req, res, next) => {
@@ -24,10 +25,11 @@ const getUsers = async (req, res, next) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
-        { regNo: { $regex: search, $options: "i" } },
+        { name: { $regex: safeSearch, $options: "i" } },
+        { email: { $regex: safeSearch, $options: "i" } },
+        { regNo: { $regex: safeSearch, $options: "i" } },
       ];
     }
 

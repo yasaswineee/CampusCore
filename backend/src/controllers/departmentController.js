@@ -1,6 +1,7 @@
 const Department = require("../models/Department");
 const User = require("../models/User");
 const { logAudit } = require("../utils/auditLogger");
+const { escapeRegex } = require("../utils/regexHelper");
 
 const createDepartment = async (req, res, next) => {
   try {
@@ -57,11 +58,12 @@ const getDepartments = async (req, res, next) => {
 
     const skip = (page - 1) * limit;
 
-    const filter = search
+    const safeSearch = search ? escapeRegex(search) : "";
+    const filter = safeSearch
       ? {
           $or: [
-            { name: { $regex: search, $options: "i" } },
-            { code: { $regex: search, $options: "i" } },
+            { name: { $regex: safeSearch, $options: "i" } },
+            { code: { $regex: safeSearch, $options: "i" } },
           ],
         }
       : {};

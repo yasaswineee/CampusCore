@@ -1,6 +1,7 @@
 const Subject = require("../models/Subject");
 const Department = require("../models/Department");
 const { logAudit } = require("../utils/auditLogger");
+const { escapeRegex } = require("../utils/regexHelper");
 
 const createSubject = async (req, res, next) => {
   try {
@@ -67,9 +68,10 @@ const getSubjects = async (req, res, next) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { code: { $regex: search, $options: "i" } },
+        { name: { $regex: safeSearch, $options: "i" } },
+        { code: { $regex: safeSearch, $options: "i" } },
       ];
     }
 

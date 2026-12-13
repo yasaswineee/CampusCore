@@ -34,6 +34,7 @@ services:
       MONGO_URI: mongodb://mongodb:27017/campuscore
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET environment variable is required}
       NODE_ENV: production
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost,http://localhost:4200}
     depends_on:
       mongodb:
         condition: service_healthy
